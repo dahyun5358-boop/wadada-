@@ -1,0 +1,3350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FORINA - Administrative Sanctuary in Korea</title>
+  
+  <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6EC1FF',     /* FORINA Blue */
+            secondary: '#7EDDBB',   /* Mint */
+            bgwarm: '#F7FBFF',      /* Background */
+            warning: '#FFD966',     /* Yellow */
+            coral: '#E96B6B',       /* Soft Coral */
+            softpink: '#FCEAEA',
+            orangecoral: '#F28C52',
+            deepred: '#D94C4C',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(74, 144, 226, 0.3); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(74, 144, 226, 0.5); }
+    body { margin: 0; padding: 0; background-color: #FAFAFA; -webkit-tap-highlight-color: transparent; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- Icons ---
+    const Icon = ({ path, size = 24, className = "", onClick }) => (
+      <svg onClick={onClick} xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>{path}</svg>
+    );
+
+    const ChevronRight = (p) => <Icon {...p} path={<polyline points="9 18 15 12 9 6"/>} />;
+    const ChevronLeft = (p) => <Icon {...p} path={<polyline points="15 18 9 12 15 6"/>} />;
+    const ChevronDown = (p) => <Icon {...p} path={<polyline points="6 9 12 15 18 9"/>} />;
+    const ChevronUp = (p) => <Icon {...p} path={<polyline points="18 15 12 9 6 15"/>} />;
+    const CheckCircle2 = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></>} />;
+    const Circle = (p) => <Icon {...p} path={<circle cx="12" cy="12" r="10"/>} />;
+    const BookOpen = (p) => <Icon {...p} path={<><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></>} />;
+    const MessageSquare = (p) => <Icon {...p} path={<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>} />;
+    const Calendar = (p) => <Icon {...p} path={<><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></>} />;
+    const Home = (p) => <Icon {...p} path={<><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></>} />;
+    const User = (p) => <Icon {...p} path={<><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></>} />;
+    const Info = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></>} />;
+    const MapPin = (p) => <Icon {...p} path={<><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></>} />;
+    const Bookmark = (p) => <Icon {...p} path={<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>} />;
+    const ShieldCheck = (p) => <Icon {...p} path={<><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2-1 4-2 7-2 2.89 0 4.7 1 6.88 2A1 1 0 0 1 20 6z"/><path d="m9 12 2 2 4-4"/></>} />;
+    const Languages = (p) => <Icon {...p} path={<><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></>} />;
+    const X = (p) => <Icon {...p} path={<><path d="M18 6 6 18"/><path d="m6 6 12 12"/></>} />;
+    const PlayCircle = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></>} />;
+    const Clock = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></>} />;
+    const FileText = (p) => <Icon {...p} path={<><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></>} />;
+    const AlertCircle = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></>} />;
+    const Plus = (p) => <Icon {...p} path={<><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></>} />;
+    const Globe = (p) => <Icon {...p} path={<><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></>} />;
+    const Heart = (p) => <Icon {...p} path={<><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></>} />;
+    const CreditCard = (p) => <Icon {...p} path={<><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></>} />;
+    const GridIcon = (p) => <Icon {...p} path={<><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></>} />;
+    const Phone = (p) => <Icon {...p} path={<><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></>} />;
+    const Sparkles = (p) => <Icon {...p} path={<><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></>} />;
+    const Send = (p) => <Icon {...p} path={<><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></>} />;
+    const Star = (p) => <Icon {...p} path={<><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></>} />;
+    const Trash = (p) => <Icon {...p} path={<><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></>} />;
+    const CalendarPlus = (p) => <Icon {...p} path={<><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="10" x2="14" y1="16" y2="16"/><line x1="12" x2="12" y1="14" y2="18"/></>} />;
+    const Archive = (p) => <Icon {...p} path={<><rect x="3" y="4" width="18" height="4" rx="2" ry="2"/><path d="M19 8v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8"/><line x1="10" y1="12" x2="14" y2="12"/></>} />;
+    const Edit = (p) => <Icon {...p} path={<><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></>} />;
+
+    // --- Dynamic Icons Helper ---
+    const getIconComponent = (name, size=32) => {
+      switch(name) {
+        case 'calendar': return <Calendar size={size}/>;
+        case 'file': return <FileText size={size}/>;
+        case 'map': return <MapPin size={size}/>;
+        case 'shield': return <ShieldCheck size={size}/>;
+        case 'clock': return <Clock size={size}/>;
+        case 'user': return <User size={size}/>;
+        case 'info': return <Info size={size}/>;
+        case 'alert': return <AlertCircle size={size}/>;
+        case 'globe': return <Globe size={size}/>;
+        case 'credit': return <CreditCard size={size}/>;
+        case 'heart': return <Heart size={size}/>;
+        case 'phone': return <Phone size={size}/>;
+        default: return <CheckCircle2 size={size}/>;
+      }
+    };
+
+    // --- Translations ---
+    const i18n = {
+      en: {
+        titleDesc: "Your Administrative Sanctuary",
+        basicInfo: "Basic Info",
+        basicInfoSub: "We need this to customize your guide.",
+        
+        mandatoryFields: "Mandatory Information",
+        optionalFields: "Optional Information",
+        
+        nameL: "Name", nameP: "Your Name",
+        natL: "Nationality", natP: "Your Nationality",
+        visaL: "Visa Type",
+        statusL: "Status", 
+        statusOptions: ["Enrolled", "New Student", "Graduating"],
+        univL: "University", univP: "Your University",
+        
+        stayStatusL: "Current Stay Status", stayStatusP: "e.g., D-2 holder",
+        housingL: "Housing Type",
+        housingOptions: ["Dormitory", "Studio / One-room", "Share House", "Other"],
+        
+        taskL: "Target Task",
+        taskOptions: ["Visa Extension", "ARC Application", "Address Change"],
+        expL: "Visa Expiry Date",
+        expP: "Enter visa expiry date",
+        addDeadline: "Add D-Day Notification",
+        deadlineNames: { visa: "Visa Expiry", insurance: "Insurance Renewal", tuition: "Tuition Fee", housing: "Housing Contract" },
+        startBtn: "Get Started",
+
+        aiPlaceholderTop: "What admin process do you need?",
+
+        countdown: "Expiry Countdown",
+        daysLeft: "Days Left",
+        prepareFor: (g) => `Time to prepare for ${g}!`,
+        stepGuide: "Step Guide",
+        stepGuideSub: (g) => `How to handle\n${g}`,
+        checklist: "Checklist",
+        checklistSub: "Required Documents\nfor your task",
+        
+        categoryTitle: "Category Guides",
+        
+        adminTerms: "Admin Terms",
+        viewAll: "View All",
+
+        officeInfo: "Office Info",
+        jeonjuOffice: "Jeonju Immigration Office",
+        bringDocs: "Bring Passport, ARC, Fee, and Forms",
+        back: "Back",
+        next: "Next Step",
+        startPractice: "Start Practice",
+        doneBtn: "Done",
+
+        docCheck: "Document Checklist",
+        forGoal: (g) => `For: ${g}`,
+        addPersonal: "Add Personal Task",
+
+        espTitle: "ESP Role-Play",
+        espDesc: "Practice this dialogue. It's the most common conversation at the Immigration Office.",
+        officer: "Officer",
+        student: "Student (You)",
+        listen: "Listen",
+        finishPract: "Finish Practice",
+
+        dictTitle: "Admin Dictionary",
+        simpleMean: "Simple Meaning",
+        keyExp: "Key Korean Expression",
+        listenPron: "Listen Pronunciation",
+        contextLabel: "Context",
+        gotIt: "Got it!",
+
+        navHome: "Home", navVisa: "Visa", navTask: "Task", navMy: "My",
+        navDict: "Dictionary",
+        navAi: "AI Assist",
+        navCalendar: "Calendar & Tasks",
+        resetTooltip: "Reset Profile",
+
+        aiTitle: "AI Admin Assistant",
+        aiSubtitle: "Ask anything in natural language!",
+        aiPlaceholder: "e.g., How to extend my visa?",
+        aiTyping: "AI is thinking...",
+        
+        askAiBtn: "Ask AI Assistant",
+        findOffice: "Find Nearest Office",
+        findOfficeSub: "Locate Immigration Offices near you",
+        recommendedTitle: "Recommended Guides",
+        recommendedSub: "Did you know? Essential tasks for you!",
+        linksTitle: "Official Portals",
+        linksSub: "Direct links to official admin sites"
+      },
+      kr: {
+        titleDesc: "유학생을 위한 행정 안식처",
+        basicInfo: "기본 정보 입력",
+        basicInfoSub: "맞춤형 가이드 제공을 위해 필요한 정보입니다.",
+        
+        mandatoryFields: "필수 입력 정보",
+        optionalFields: "선택 입력 정보",
+        
+        nameL: "이름", nameP: "본인 이름",
+        natL: "국적", natP: "본인 국적",
+        visaL: "비자 종류",
+        statusL: "학적 상태", 
+        statusOptions: ["재학생", "신입생", "졸업예정자"],
+        univL: "소속 학교", univP: "다니는 대학교",
+        
+        stayStatusL: "현재 체류 상태", stayStatusP: "예: D-2 체류 중",
+        housingL: "거주 형태",
+        housingOptions: ["기숙사", "원룸/자취", "쉐어하우스", "기타"],
+        
+        taskL: "목표 작업",
+        taskOptions: ["비자 연장", "외국인등록증 발급", "체류지 변경 신고"],
+        expL: "비자 만료일",
+        expP: "비자 만료일 입력",
+        addDeadline: "디데이 알림 추가",
+        deadlineNames: { visa: "비자 만료일", insurance: "건강보험 갱신", tuition: "등록금 납부", housing: "집 계약 만료" },
+        startBtn: "시작하기",
+
+        aiPlaceholderTop: "어떤 행정 절차가 궁금하신가요?",
+
+        countdown: "만료일 카운트다운",
+        daysLeft: "일 남음",
+        prepareFor: (g) => `${g} 준비를 시작할 시간입니다!`,
+        stepGuide: "단계별 가이드",
+        stepGuideSub: (g) => `${g} 처리를 위한\n단계별 안내`,
+        checklist: "체크리스트",
+        checklistSub: "작업 처리에 필요한\n필수 서류 목록",
+        
+        categoryTitle: "분야별 가이드",
+
+        adminTerms: "행정 용어",
+        viewAll: "모두 보기",
+
+        officeInfo: "사무소 정보",
+        jeonjuOffice: "전주 출입국·외국인사무소",
+        bringDocs: "여권, 외국인등록증, 수수료, 신청서 지참 필수",
+        back: "이전",
+        next: "다음 단계",
+        startPractice: "회화 연습 시작",
+        doneBtn: "완료",
+
+        docCheck: "서류 체크리스트",
+        forGoal: (g) => `목표: ${g}`,
+        addPersonal: "개인 할 일 추가",
+
+        espTitle: "ESP 실전 연습",
+        espDesc: "아래 대화를 연습해 보세요. 출입국사무소에서 가장 자주 쓰이는 대화입니다.",
+        officer: "심사관",
+        student: "학생 (나)",
+        listen: "듣기",
+        finishPract: "연습 완료하기",
+
+        dictTitle: "행정 용어 사전",
+        simpleMean: "쉬운 의미",
+        keyExp: "핵심 한국어 표현",
+        listenPron: "발음 듣기",
+        contextLabel: "상황 설명",
+        gotIt: "확인!",
+
+        navHome: "홈", navVisa: "비자", navTask: "할일", navMy: "마이",
+        navDict: "용어사전",
+        navAi: "AI 상담",
+        navCalendar: "일정 및 할일",
+        resetTooltip: "프로필 초기화",
+
+        aiTitle: "AI 행정 도우미",
+        aiSubtitle: "자연어로 편하게 질문해 보세요!",
+        aiPlaceholder: "예: 비자 연장할 때 무슨 서류가 필요해?",
+        aiTyping: "AI가 답변을 고민 중입니다...",
+        
+        askAiBtn: "AI 도우미에게 질문하기",
+        findOffice: "가까운 출입국사무소 찾기",
+        findOfficeSub: "내 주변 관할 사무소 위치 안내",
+        recommendedTitle: "추천 행정 가이드",
+        recommendedSub: "이런 정보도 꼭 확인해보세요!",
+        linksTitle: "공식 기관 연결",
+        linksSub: "주요 행정 및 민원 사이트 바로가기"
+      }
+    };
+
+    const CATEGORIES = [
+      { id: 'visa', kr: "비자·출입국", en: "Visa & Immigration", icon: <ShieldCheck size={20} /> },
+      { id: 'health', kr: "보험·병원", en: "Insurance & Hospital", icon: <Heart size={20} /> },
+      { id: 'academic', kr: "학사·학교생활", en: "Academic & Campus", icon: <BookOpen size={20} /> },
+      { id: 'finance', kr: "은행·통신", en: "Banking & Telecom", icon: <CreditCard size={20} /> }
+    ];
+
+    const SUBCATEGORIES = {
+      visa: [
+        { id: 'visa_ext', kr: '비자 연장', en: 'Visa Extension', icon: <Calendar size={20} /> },
+        { id: 'arc', kr: '외국인등록증(ARC)', en: 'Alien Registration Card (ARC)', icon: <User size={20} /> },
+        { id: 'address', kr: '체류지 변경 신고', en: 'Change of Residence', icon: <MapPin size={20} /> },
+        { id: 'reentry', kr: '재입국 허가', en: 'Re-entry Permit', icon: <Globe size={20} /> },
+        { id: 'work', kr: '아르바이트 허가', en: 'Part-time Work Permit', icon: <CheckCircle2 size={20} /> }
+      ],
+      health: [
+        { id: 'insurance', kr: '건강보험', en: 'Health Insurance', icon: <ShieldCheck size={20} /> },
+        { id: 'hospital', kr: '병원 예약', en: 'Hospital Reservation', icon: <Heart size={20} /> },
+        { id: 'emergency', kr: '응급 상황', en: 'Emergency Situation', icon: <AlertCircle size={20} /> }
+      ],
+      academic: [
+        { id: 'leave', kr: '휴학·복학', en: 'Leave of Absence / Return', icon: <Clock size={20} /> },
+        { id: 'intl', kr: '국제교류처', en: 'International Exchange Office', icon: <BookOpen size={20} /> }
+      ],
+      finance: [
+        { id: 'card', kr: '체크카드 발급', en: 'Debit Card Issuance', icon: <CreditCard size={20} /> },
+        { id: 'phone', kr: '휴대폰 개통', en: 'Mobile Phone Plan', icon: <Phone size={20} /> }
+      ]
+    };
+
+    // --- Fully Dynamic Step-by-Step Guide Data ---
+    const DETAIL_GUIDES = {
+      visa_ext: {
+        titleKr: "비자 연장", titleEn: "Visa Extension",
+        steps: [
+          { titleKr: "신청 시기 확인", titleEn: "Check Timing", descKr: "체류기간 연장은 현재 체류 기간이 만료되기 전에 반드시 완료해야 합니다.\n체류 기간 만료일 4개월 전부터 하이코리아 온라인 신청(권장) 또는 관할 출입국 사무소 방문(사전예약 필수) 가능", descEn: "Apply from 4 months before expiry via HiKorea online or visit office (reservation required).", icon: 'calendar' },
+          { titleKr: "필수 준비 서류", titleEn: "Required Documents", descKr: "통합신청서, 여권, 외국인등록증, 체류지 입증서류(임대차계약서 등)\n[유학생 추가] 재학증명서, 성적증명서, 재정입증서류(잔고증명)", descEn: "App form, Passport, ARC, Proof of Residence.\n[For Students] Certificate of Enrollment, Transcript, Financial proof.", icon: 'file' },
+          { titleKr: "방문 및 수수료 납부", titleEn: "Visit & Pay", descKr: "하이코리아 사전 예약 후 관할 출입국사무소에 방문하여 서류를 제출하고 수수료를 납부합니다.", descEn: "Visit the immigration office after reservation, submit files, and pay the fee.", icon: 'map' },
+          { titleKr: "⚠ 주의사항", titleEn: "Warnings", descKr: "만료일 경과 후 신청 시 불법 체류로 간주되어 범칙금 부과가 되므로 반드시 기한 내 완료해야 합니다.", descEn: "Applying after expiry results in illegal stay status and heavy fines.", icon: 'alert' }
+        ]
+      },
+      arc: {
+        titleKr: "외국인등록증(ARC)", titleEn: "Alien Registration Card",
+        steps: [
+          { titleKr: "발급 대상 및 시기", titleEn: "Target & Timing", descKr: "90일 초과 체류 예정자는 입국일로부터 90일 이내에 외국인등록증을 반드시 신청해야 합니다. (위반 시 범칙금 부과)", descEn: "Apply within 90 days of arrival if staying >90 days. (Fines apply if late)", icon: 'clock' },
+          { titleKr: "서류 준비", titleEn: "Prepare Documents", descKr: "여권(원본/사본), 비자 발급 확인서, 통합신청서, 표준 규격 사진(3.5x4.5) 1매, 체류지 입증 서류, 수수료 3만원", descEn: "Passport, Visa confirmation, App form, 1 Photo(3.5x4.5), Proof of Residence, Fee 30,000 KRW.", icon: 'file' },
+          { titleKr: "방문 및 지문 등록", titleEn: "Visit & Fingerprint", descKr: "하이코리아 방문 예약 후 관할 사무소에 서류 제출 및 지문을 등록합니다.", descEn: "HiKorea reservation → Submit forms → Register fingerprint.", icon: 'map' },
+          { titleKr: "등록증 수령", titleEn: "Receive ID", descKr: "신청 후 약 2~4주 뒤 외국인등록증을 수령합니다.", descEn: "Receive your ARC in 2-4 weeks.", icon: 'user' }
+        ]
+      },
+      address: {
+        titleKr: "체류지 변경 신고", titleEn: "Change of Residence",
+        steps: [
+          { titleKr: "신고 기한 확인", titleEn: "Check Deadline", descKr: "새로운 체류지로 이사한 전입일로부터 14일 이내 의무 신고", descEn: "Must report within 14 days of moving into a new residence.", icon: 'clock' },
+          { titleKr: "준비 서류", titleEn: "Required Documents", descKr: "여권, 외국인등록증, 주택임대차계약서 (본인 명의가 아닐 경우 숙소제공확인서 및 제공자 신분증 사본 추가 필요)", descEn: "Passport, ARC, Housing Contract (If not in your name, need Accommodation Provider form & their ID copy).", icon: 'file' },
+          { titleKr: "신고 진행", titleEn: "Report Change", descKr: "하이코리아 온라인 신고(가장 권장) 또는 새로운 관할 구청/동주민센터/출입국청 방문", descEn: "HiKorea online (highly recommended) or visit local community center/immigration office.", icon: 'map' },
+          { titleKr: "완료 확인", titleEn: "Verification", descKr: "등록증 뒷면에 새로운 주소가 기재되거나 시스템에 반영되었는지 확인합니다.", descEn: "Check if the new address is updated on the back of your ARC.", icon: 'shield' }
+        ]
+      },
+      reentry: {
+        titleKr: "재입국 허가", titleEn: "Re-entry Permit",
+        steps: [
+          { titleKr: "면제 대상 확인", titleEn: "Check Exemptions", descKr: "출국 후 1년 이내에 재입국하려는 일반 등록외국인(D-2 등)은 사전 허가 없이 출·재입국 가능", descEn: "Registered foreigners (e.g., D-2) returning within 1 year do not need a permit.", icon: 'info' },
+          { titleKr: "허가 필요 대상 (1년 이상)", titleEn: "Permit for >1 Year", descKr: "1년 이상(최대 2년) 국외 체류 예정 시 출국 전 하이코리아 등을 통해 사전 허가 필수", descEn: "If staying outside Korea for over 1 year, you must apply before departure via HiKorea.", icon: 'file' },
+          { titleKr: "⚠ 공항 주의사항", titleEn: "Airport Warning", descKr: "면제 대상이더라도 출국 시 공항에서 외국인등록증을 반납하면 '완전 출국' 처리되어 비자가 무효화되니 반드시 지참하세요.", descEn: "Do NOT return your ARC at the airport if you plan to return to Korea, as it permanently cancels your visa.", icon: 'alert' }
+        ]
+      },
+      work: {
+        titleKr: "아르바이트 허가", titleEn: "Part-time Work Permit",
+        steps: [
+          { titleKr: "신청 기준 확인", titleEn: "Check Criteria", descKr: "아르바이트 시작 전 반드시 사전 허가 획득. 학기 중 주당 10~25시간 허용 (학점 및 TOPIK 급수에 따라 차등)", descEn: "Must get permit BEFORE working. Allowed 10-25 hrs/week during semester, varies based on GPA & TOPIK.", icon: 'info' },
+          { titleKr: "서류 준비", titleEn: "Prepare Documents", descKr: "고용주와 표준근로계약서 작성, 성적증명서, TOPIK 성적표, 사업자등록증 준비", descEn: "Labor Contract, Transcript, TOPIK, Biz Registration.", icon: 'file' },
+          { titleKr: "학교 담당자 서명", titleEn: "University Approval", descKr: "준비한 서류를 가지고 국제교류처 등 학교 유학생 담당자에게 '시간제 취업 확인서' 서명 받기", descEn: "Get Univ Officer's signature on the 'Part-time Work Confirmation' form.", icon: 'user' },
+          { titleKr: "온라인 신청", titleEn: "Online Application", descKr: "하이코리아 전자민원 신청을 통해 모든 서류 제출", descEn: "Apply via HiKorea online.", icon: 'globe' }
+        ]
+      },
+      insurance: {
+        titleKr: "건강보험", titleEn: "Health Insurance",
+        steps: [
+          { titleKr: "의무 가입 대상", titleEn: "Auto-Enrollment", descKr: "외국인 등록 시 국민건강보험 자동 가입. 유학생은 일반 보험료의 50% 경감 혜택 적용 (월 약 79,000원)", descEn: "Auto-enrolled upon getting ARC. Students get a 50% discount (approx 79,000 KRW/month).", icon: 'shield' },
+          { titleKr: "납부 방법 확인", titleEn: "Check Payment", descKr: "매월 25일까지 다음 달 보험료 선납 의무. (고지서, 가상계좌, 자동이체 중 선택 가능)", descEn: "Due on the 25th of every month (Pre-paid for next month). Auto-debit is highly recommended.", icon: 'credit' },
+          { titleKr: "⚠ 미납 시 불이익", titleEn: "Unpaid Disadvantages", descKr: "보험료 체납 시 비자 연장 심사에 불이익을 받으며 건강보험 혜택이 즉시 중단됩니다.", descEn: "Visa extensions restricted and medical benefits suspended if fees are unpaid.", icon: 'alert' }
+        ]
+      },
+      hospital: {
+        titleKr: "병원 예약", titleEn: "Hospital Reservation",
+        steps: [
+          { titleKr: "병원 등급 이해하기", titleEn: "Medical System", descKr: "동네 의원(1차) → 종합병원(2차) → 대학/상급종합병원(3차) 순으로 이용. 3차 병원은 진료의뢰서 없이 방문 시 보험 혜택 제외", descEn: "Clinic(1st) → General Hosp(2nd) → Tertiary Hosp(3rd). Referral letter needed for 3rd tier.", icon: 'info' },
+          { titleKr: "예약 및 방문", titleEn: "Reservation & Visit", descKr: "원하는 병원에 전화나 앱으로 예약 후 방문합니다.", descEn: "Make a reservation via phone or app and visit the clinic.", icon: 'calendar' },
+          { titleKr: "본인 확인 필수", titleEn: "ID Required", descKr: "모든 병원 진료 시 신분증(외국인등록증 또는 모바일 건강보험증) 제시 의무화 (2024년 5월부터)", descEn: "Must bring your ARC (ID card) to verify identity for health insurance coverage.", icon: 'user' },
+          { titleKr: "진료 및 처방", titleEn: "Checkup & Prescription", descKr: "건강보험 적용 시 의원 진료비의 약 30%, 처방 약값의 30~50%를 본인이 부담합니다.", descEn: "With insurance, you pay approx 30% for clinics and 30-50% for pharmacy prescriptions.", icon: 'heart' }
+        ]
+      },
+      emergency: {
+        titleKr: "응급 상황", titleEn: "Emergency Situation",
+        steps: [
+          { titleKr: "긴급 신고 (119)", titleEn: "119 Call", descKr: "응급 상황 발생 시 119 통화. 3자 통역 서비스 지원 및 구급차 이송 무료", descEn: "Call 119 for emergencies. Free ambulance and 3-way translation supported.", icon: 'phone' },
+          { titleKr: "응급의료비 대불 제도", titleEn: "Deferred Payment", descKr: "진료비 지불 능력이 없을 때 국가가 대신 납부하고 추후 상환하는 제도 활용 가능 (원무과 신청)", descEn: "If you lack funds, ask for the 'Emergency Medical Fee Deferred Payment' (Pay back later to the government).", icon: 'credit' },
+          { titleKr: "의료 상담 (1339)", titleEn: "Medical Info", descKr: "급히 문을 연 병원을 찾거나 간단한 응급처치 상담이 필요할 때 1339 이용", descEn: "Call 1339 for open hospitals or first-aid consultations.", icon: 'info' }
+        ]
+      },
+      leave: {
+        titleKr: "휴학·복학", titleEn: "Leave / Return",
+        steps: [
+          { titleKr: "휴학 신청 (비자 상실)", titleEn: "Leave of Absence", descKr: "휴학 승인 즉시 유학(D-2) 비자 효력 상실. 승인일로부터 15~30일 이내에 반드시 출국 및 공항 등록증 반납 필수", descEn: "Visa immediately voided. Must leave Korea within 15-30 days & return ARC at the airport.", icon: 'alert' },
+          { titleKr: "복학 비자 재신청", titleEn: "Return Visa Application", descKr: "개강 전 복학 승인 후 새로운 표준입학허가서를 수령하여 본국 대사관에서 신규 비자 재신청", descEn: "Apply for return → Get new CoA → Apply for a NEW D-2 visa at the Korean Embassy in your home country.", icon: 'file' },
+          { titleKr: "입국 후 신규 등록증 신청", titleEn: "New ARC Application", descKr: "신규 비자로 입국 후 90일 이내에 출입국 사무소에 방문하여 외국인등록증 재발급 필요", descEn: "Must apply for a new ARC within 90 days of arriving with the new visa.", icon: 'user' }
+        ]
+      },
+      intl: {
+        titleKr: "국제교류처", titleEn: "Intl. Exchange Office",
+        steps: [
+          { titleKr: "비자 서류 지원", titleEn: "Visa Documents", descKr: "비자 신청(표준입학허가서), 단체 연장 접수, 휴·복학 출입국 신고 등 유학생의 체류 관리 전담", descEn: "Issues CoA, handles group visa extensions, and reports academic status changes to Immigration.", icon: 'file' },
+          { titleKr: "아르바이트 승인", titleEn: "Work Permits", descKr: "시간제 취업 전 성적과 한국어 능력을 확인받고 '취업 확인서' 서명을 받는 곳", descEn: "Must get their signature here to verify eligibility before applying for a part-time job.", icon: 'user' },
+          { titleKr: "기타 대학 생활 지원", titleEn: "Other Support", descKr: "오리엔테이션, 버디 프로그램, 유학생 전용 장학금 관리 등 대학 생활 전반 지원", descEn: "Manages scholarships, orientations, and buddy programs.", icon: 'heart' }
+        ]
+      },
+      card: {
+        titleKr: "체크카드 발급", titleEn: "Debit Card",
+        steps: [
+          { titleKr: "필수 준비 서류", titleEn: "Required Docs", descKr: "외국인등록증(필수), 여권, 재학증명서, 한국 본인 명의 휴대폰 번호", descEn: "ARC (Required), Passport, Enrollment Certificate, Phone number in your name.", icon: 'file' },
+          { titleKr: "한도 제한 계좌 해제", titleEn: "Transfer Limits", descKr: "보이스피싱 예방 목적으로 초기 발급 시 1일 이체/출금 한도가 낮게 설정됨 (증빙서 제출 시 해제 가능)", descEn: "Initial accounts have low daily withdrawal limits to prevent fraud. Submit proof to lift limit.", icon: 'shield' },
+          { titleKr: "기능 활용", titleEn: "Features", descKr: "후불 교통카드 추가 가능(신용도에 따라 상이), 학교 제휴 은행 이용 시 장학금 수령 및 등록금 납부에 유리", descEn: "Transit card features available. On-campus banks are highly recommended for ease of scholarship receipts.", icon: 'credit' }
+        ]
+      },
+      phone: {
+        titleKr: "휴대폰 개통", titleEn: "Mobile Phone Plan",
+        steps: [
+          { titleKr: "단기 선불 개통 (입국 초기)", titleEn: "Short-term Prepaid", descKr: "외국인등록증이 없는 입국 초기, 여권만으로 개통 가능 (요금 선불 충전 방식)", descEn: "Can open with just a Passport before getting your ARC (Prepaid).", icon: 'clock' },
+          { titleKr: "장기 후불 및 알뜰폰 개통", titleEn: "Long-term Postpaid", descKr: "등록증 발급 후 대리점 또는 온라인(알뜰폰)을 통해 저렴한 요금제로 개통 변경 가능", descEn: "After getting ARC, join regular postpaid plans or cheap MVNO (budget) plans.", icon: 'phone' },
+          { titleKr: "⚠ 본인 인증 설정 중요성", titleEn: "Identity Verification Warning", descKr: "모든 한국 온라인 서비스의 본인 인증을 위해 '등록증 상의 영문 이름(띄어쓰기 포함)'과 통신사 가입 이름이 완벽히 일치해야 함", descEn: "To use Korean online identity verification, your phone registered name MUST exactly match your ARC.", icon: 'alert' }
+        ]
+      }
+    };
+
+    const VISA_GROUPS = [
+      {
+        groupKr: '🎓 정규 학위 및 교환학생 비자 (D-2)',
+        groupEn: '🎓 Degree & Exchange Student (D-2)',
+        options: [
+          { id: 'D-2-1', kr: 'D-2-1 (전문학사)', en: 'D-2-1 (Associate Degree)' },
+          { id: 'D-2-2', kr: 'D-2-2 (학사학위)', en: 'D-2-2 (Bachelor)' },
+          { id: 'D-2-3', kr: 'D-2-3 (석사학위)', en: 'D-2-3 (Master)' },
+          { id: 'D-2-4', kr: 'D-2-4 (박사학위)', en: 'D-2-4 (Doctorate)' },
+          { id: 'D-2-5', kr: 'D-2-5 (연구과정)', en: 'D-2-5 (Research)' },
+          { id: 'D-2-6', kr: 'D-2-6 (교환학생)', en: 'D-2-6 (Exchange Student)' },
+          { id: 'D-2-7', kr: 'D-2-7 (일학습연계)', en: 'D-2-7 (Work-Study)' },
+          { id: 'D-2-8', kr: 'D-2-8 (단기유학)', en: 'D-2-8 (Short-term)' }
+        ]
+      },
+      {
+        groupKr: '🗣️ 어학연수 및 기타 연수 비자 (D-4)',
+        groupEn: '🗣️ Language & Training (D-4)',
+        options: [
+          { id: 'D-4-1', kr: 'D-4-1 (한국어연수)', en: 'D-4-1 (Korean Language)' },
+          { id: 'D-4-7', kr: 'D-4-7 (외국어연수)', en: 'D-4-7 (Foreign Language)' },
+          { id: 'D-4-2', kr: 'D-4-2 (일반연수)', en: 'D-4-2 (General Training)' }
+        ]
+      },
+      {
+        groupKr: '💼 취업 준비 및 인턴 (D-10)',
+        groupEn: '💼 Job Seeking & Intern (D-10)',
+        options: [
+          { id: 'D-10-1', kr: 'D-10-1 (구직)', en: 'D-10-1 (Job Seeking)' }
+        ]
+      },
+      {
+        groupKr: '✈️ 관광·취업 병행 (H-1)',
+        groupEn: '✈️ Working Holiday (H-1)',
+        options: [
+          { id: 'H-1', kr: 'H-1 (워킹홀리데이)', en: 'H-1 (Working Holiday)' }
+        ]
+      }
+    ];
+
+    // --- Dynamic Data based on Language ---
+    const OFFICIAL_LINKS = [
+      {
+        id: 'immigration', categoryKr: "출입국 · 비자", categoryEn: "Immigration & Visa", icon: <Globe size={20} />,
+        links: [
+          { name: "Hi Korea (하이코리아)", url: "https://www.hikorea.go.kr", descKr: "비자 연장, 외국인등록증 신청, 방문 예약", descEn: "Visa extension, ARC, Visit reservation" },
+          { name: "대한민국 비자포털 (Korea Visa Portal)", url: "https://www.visa.go.kr", descKr: "비자 종류 확인, 비자 신청 안내, 체류 자격 정보", descEn: "Visa types, Status info" }
+        ]
+      },
+      {
+        id: 'admin', categoryKr: "정부 행정 · 민원", categoryEn: "Government Admin", icon: <ShieldCheck size={20} />,
+        links: [
+          { name: "정부24 (Gov24)", url: "https://www.gov.kr", descKr: "각종 증명서 발급, 행정 민원 신청, 정부 서비스 안내", descEn: "Certificates, Civil applications" }
+        ]
+      },
+      {
+        id: 'health', categoryKr: "건강보험", categoryEn: "Health Insurance", icon: <Heart size={20} />,
+        links: [
+          { name: "국민건강보험공단 (NHIS)", url: "https://www.nhis.or.kr", descKr: "건강보험 가입 확인, 보험료 납부 확인, 보험 자격 조회", descEn: "Enrollment status, Payment info" }
+        ]
+      },
+      {
+        id: 'academic', categoryKr: "학사 · 학교 생활", categoryEn: "Academic & Campus", icon: <BookOpen size={20} />,
+        links: [
+          { name: "국제교류처 검색", dynamicSearch: true, descKr: "유학생 공지사항, 비자 관련 학교 안내, 기숙사 정보", descEn: "Intl student notices, Visa/Dormitory guide" }
+        ]
+      },
+      {
+        id: 'study', categoryKr: "유학 종합 정보", categoryEn: "General Study Info", icon: <FileText size={20} />,
+        links: [
+          { name: "Study in Korea (스터디인코리아)", url: "https://www.studyinkorea.go.kr", descKr: "한국 유학 정보, 외국인 유학생 장학금 정보, 대학 정보", descEn: "Study in Korea info, Scholarships" }
+        ]
+      },
+      {
+        id: 'job', categoryKr: "취업 · 아르바이트", categoryEn: "Job & Part-time", icon: <CreditCard size={20} />,
+        links: [
+          { name: "고용24 (Work24)", url: "https://www.work24.go.kr", descKr: "취업 정보, 고용 서비스, 아르바이트 정보", descEn: "Job info, Employment services" },
+          { name: "잡코리아 (JobKorea)", url: "https://www.jobkorea.co.kr", descKr: "아르바이트 검색, 취업 공고 확인, 이력서 관리", descEn: "Part-time jobs, Job postings" }
+        ]
+      },
+      {
+        id: 'tax', categoryKr: "세금", categoryEn: "Taxes", icon: <FileText size={20} />,
+        links: [
+          { name: "국세청 홈택스 (Hometax)", url: "https://www.hometax.go.kr", descKr: "종합소득세 신고, 근로소득 확인, 현금영수증 조회", descEn: "Income tax, Cash receipts" }
+        ]
+      },
+      {
+        id: 'support', categoryKr: "생활 지원 기관", categoryEn: "Support Centers", icon: <Sparkles size={20} />,
+        links: [
+          { name: "글로벌센터 검색 (Global Support Centers)", fallbackUrl: "https://global.seoul.go.kr", dynamicSearchCenter: true, descKr: "생활 상담, 통역 지원, 법률/행정 상담, 문화 적응 프로그램", descEn: "Life counseling, Translation, Cultural adaptation" }
+        ]
+      }
+    ];
+
+                const getAdminDict = (lang) => ({
+      "외국인등록증": {
+        kr: "외국인등록증",
+        easy_kr: "한국에 오래 체류하는 외국인이 발급받는 신분증",
+        easy_en: "Alien Registration Card",
+        key_expression: "외국인등록증",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국에 오래 체류하는 외국인이 발급받는 신분증" : "Alien Registration Card"
+      },
+      "외국인등록번호": {
+        kr: "외국인등록번호",
+        easy_kr: "외국인등록증에 적혀 있는 개인 번호",
+        easy_en: "Alien Registration Number",
+        key_expression: "외국인등록번호",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "외국인등록증에 적혀 있는 개인 번호" : "Alien Registration Number"
+      },
+      "외국인등록": {
+        kr: "외국인등록",
+        easy_kr: "한국 체류를 위해 외국인을 등록하는 절차",
+        easy_en: "Alien Registration",
+        key_expression: "외국인등록",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국 체류를 위해 외국인을 등록하는 절차" : "Alien Registration"
+      },
+      "체류기간": {
+        kr: "체류기간",
+        easy_kr: "한국에 머물 수 있는 기간",
+        easy_en: "Period of Stay",
+        key_expression: "체류기간",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국에 머물 수 있는 기간" : "Period of Stay"
+      },
+      "체류만료일": {
+        kr: "체류만료일",
+        easy_kr: "체류가 끝나는 날짜",
+        easy_en: "Stay Expiration Date",
+        key_expression: "체류만료일",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "체류가 끝나는 날짜" : "Stay Expiration Date"
+      },
+      "체류자격": {
+        kr: "체류자격",
+        easy_kr: "한국에 머무를 수 있는 비자 종류와 목적",
+        easy_en: "Status of Stay",
+        key_expression: "체류자격",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국에 머무를 수 있는 비자 종류와 목적" : "Status of Stay"
+      },
+      "체류허가": {
+        kr: "체류허가",
+        easy_kr: "한국 체류를 허가받는 것",
+        easy_en: "Stay Permit",
+        key_expression: "체류허가",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국 체류를 허가받는 것" : "Stay Permit"
+      },
+      "체류지": {
+        kr: "체류지",
+        easy_kr: "현재 살고 있는 주소",
+        easy_en: "Place of Stay",
+        key_expression: "체류지",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "현재 살고 있는 주소" : "Place of Stay"
+      },
+      "체류지 변경 신고": {
+        kr: "체류지 변경 신고",
+        easy_kr: "이사 후 새로운 주소를 신고하는 절차",
+        easy_en: "Change of Address Report",
+        key_expression: "체류지 변경 신고",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "이사 후 새로운 주소를 신고하는 절차" : "Change of Address Report"
+      },
+      "체류기간 연장허가": {
+        kr: "체류기간 연장허가",
+        easy_kr: "비자 기간을 늘리는 신청",
+        easy_en: "Extension of Stay Permit",
+        key_expression: "체류기간 연장허가",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "비자 기간을 늘리는 신청" : "Extension of Stay Permit"
+      },
+      "체류자격 변경허가": {
+        kr: "체류자격 변경허가",
+        easy_kr: "비자 종류를 변경하는 절차",
+        easy_en: "Change of Visa Status",
+        key_expression: "체류자격 변경허가",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "비자 종류를 변경하는 절차" : "Change of Visa Status"
+      },
+      "비자": {
+        kr: "비자",
+        easy_kr: "한국 입국과 체류를 위한 허가",
+        easy_en: "Visa",
+        key_expression: "비자",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국 입국과 체류를 위한 허가" : "Visa"
+      },
+      "비자 연장": {
+        kr: "비자 연장",
+        easy_kr: "비자 기간을 늘리는 것",
+        easy_en: "Visa Extension",
+        key_expression: "비자 연장",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "비자 기간을 늘리는 것" : "Visa Extension"
+      },
+      "D-2 비자": {
+        kr: "D-2 비자",
+        easy_kr: "대학 유학생 비자",
+        easy_en: "Student Visa",
+        key_expression: "D-2 비자",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "대학 유학생 비자" : "Student Visa"
+      },
+      "D-4 비자": {
+        kr: "D-4 비자",
+        easy_kr: "어학연수생 비자",
+        easy_en: "General Training Visa",
+        key_expression: "D-4 비자",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "어학연수생 비자" : "General Training Visa"
+      },
+      "재입국허가": {
+        kr: "재입국허가",
+        easy_kr: "한국을 나갔다 다시 들어올 수 있는 허가",
+        easy_en: "Re-entry Permit",
+        key_expression: "재입국허가",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국을 나갔다 다시 들어올 수 있는 허가" : "Re-entry Permit"
+      },
+      "시간제 취업 허가": {
+        kr: "시간제 취업 허가",
+        easy_kr: "유학생 아르바이트 허가",
+        easy_en: "Part-time Work Permit",
+        key_expression: "시간제 취업 허가",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "유학생 아르바이트 허가" : "Part-time Work Permit"
+      },
+      "출입국관리사무소": {
+        kr: "출입국관리사무소",
+        easy_kr: "비자 업무를 처리하는 기관",
+        easy_en: "Immigration Office",
+        key_expression: "출입국관리사무소",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "비자 업무를 처리하는 기관" : "Immigration Office"
+      },
+      "출입국사실증명서": {
+        kr: "출입국사실증명서",
+        easy_kr: "출입국 기록을 증명하는 서류",
+        easy_en: "Certificate of Entry and Exit",
+        key_expression: "출입국사실증명서",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "출입국 기록을 증명하는 서류" : "Certificate of Entry and Exit"
+      },
+      "입국심사": {
+        kr: "입국심사",
+        easy_kr: "한국 입국 시 받는 심사",
+        easy_en: "Immigration Inspection",
+        key_expression: "입국심사",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국 입국 시 받는 심사" : "Immigration Inspection"
+      },
+      "출국심사": {
+        kr: "출국심사",
+        easy_kr: "한국 출국 시 받는 심사",
+        easy_en: "Departure Inspection",
+        key_expression: "출국심사",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "한국 출국 시 받는 심사" : "Departure Inspection"
+      },
+      "입국신고서": {
+        kr: "입국신고서",
+        easy_kr: "입국 시 작성하는 서류",
+        easy_en: "Arrival Card",
+        key_expression: "입국신고서",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "입국 시 작성하는 서류" : "Arrival Card"
+      },
+      "하이코리아": {
+        kr: "하이코리아",
+        easy_kr: "외국인 행정 업무 온라인 사이트",
+        easy_en: "Hi Korea",
+        key_expression: "하이코리아",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "외국인 행정 업무 온라인 사이트" : "Hi Korea"
+      },
+      "표준입학허가서": {
+        kr: "표준입학허가서",
+        easy_kr: "학교 입학 허가를 증명하는 서류",
+        easy_en: "Certificate of Admission",
+        key_expression: "표준입학허가서",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "학교 입학 허가를 증명하는 서류" : "Certificate of Admission"
+      },
+      "대사관": {
+        kr: "대사관",
+        easy_kr: "자국 정부를 대표하는 기관",
+        easy_en: "Embassy",
+        key_expression: "대사관",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "자국 정부를 대표하는 기관" : "Embassy"
+      },
+      "영사관": {
+        kr: "영사관",
+        easy_kr: "해외 국민을 돕는 기관",
+        easy_en: "Consulate",
+        key_expression: "영사관",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "해외 국민을 돕는 기관" : "Consulate"
+      },
+      "여권번호": {
+        kr: "여권번호",
+        easy_kr: "여권에 적힌 번호",
+        easy_en: "Passport Number",
+        key_expression: "여권번호",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "여권에 적힌 번호" : "Passport Number"
+      },
+      "불법체류": {
+        kr: "불법체류",
+        easy_kr: "허가 없이 체류하는 상태",
+        easy_en: "Illegal Stay",
+        key_expression: "불법체류",
+        category: "✈️ 출입국 · 비자 관련",
+        context: lang === 'kr' ? "허가 없이 체류하는 상태" : "Illegal Stay"
+      },
+      "수강신청": {
+        kr: "수강신청",
+        easy_kr: "듣고 싶은 수업을 신청하는 것",
+        easy_en: "Course Registration",
+        key_expression: "수강신청",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "듣고 싶은 수업을 신청하는 것" : "Course Registration"
+      },
+      "수강정정": {
+        kr: "수강정정",
+        easy_kr: "신청한 수업을 수정하는 기간",
+        easy_en: "Course Adjustment",
+        key_expression: "수강정정",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "신청한 수업을 수정하는 기간" : "Course Adjustment"
+      },
+      "수강철회": {
+        kr: "수강철회",
+        easy_kr: "신청한 수업을 취소하는 것",
+        easy_en: "Course Withdrawal",
+        key_expression: "수강철회",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "신청한 수업을 취소하는 것" : "Course Withdrawal"
+      },
+      "재수강": {
+        kr: "재수강",
+        easy_kr: "이미 들은 과목을 다시 듣는 것",
+        easy_en: "Retaking a Course",
+        key_expression: "재수강",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "이미 들은 과목을 다시 듣는 것" : "Retaking a Course"
+      },
+      "휴학": {
+        kr: "휴학",
+        easy_kr: "학교를 잠시 쉬는 것",
+        easy_en: "Leave of Absence",
+        key_expression: "휴학",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학교를 잠시 쉬는 것" : "Leave of Absence"
+      },
+      "복학": {
+        kr: "복학",
+        easy_kr: "휴학 후 학교로 돌아오는 것",
+        easy_en: "Return to School",
+        key_expression: "복학",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "휴학 후 학교로 돌아오는 것" : "Return to School"
+      },
+      "자퇴": {
+        kr: "자퇴",
+        easy_kr: "학교를 그만두는 것",
+        easy_en: "Withdrawal from School",
+        key_expression: "자퇴",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학교를 그만두는 것" : "Withdrawal from School"
+      },
+      "재학증명서": {
+        kr: "재학증명서",
+        easy_kr: "학교에 다니고 있음을 증명하는 서류",
+        easy_en: "Certificate of Enrollment",
+        key_expression: "재학증명서",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학교에 다니고 있음을 증명하는 서류" : "Certificate of Enrollment"
+      },
+      "성적증명서": {
+        kr: "성적증명서",
+        easy_kr: "성적이 적힌 공식 서류",
+        easy_en: "Transcript",
+        key_expression: "성적증명서",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "성적이 적힌 공식 서류" : "Transcript"
+      },
+      "졸업증명서": {
+        kr: "졸업증명서",
+        easy_kr: "졸업 사실을 증명하는 서류",
+        easy_en: "Graduation Certificate",
+        key_expression: "졸업증명서",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "졸업 사실을 증명하는 서류" : "Graduation Certificate"
+      },
+      "등록금": {
+        kr: "등록금",
+        easy_kr: "학교에 내는 학비",
+        easy_en: "Tuition Fee",
+        key_expression: "등록금",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학교에 내는 학비" : "Tuition Fee"
+      },
+      "장학금": {
+        kr: "장학금",
+        easy_kr: "학생에게 지원되는 학비 지원금",
+        easy_en: "Scholarship",
+        key_expression: "장학금",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학생에게 지원되는 학비 지원금" : "Scholarship"
+      },
+      "학점": {
+        kr: "학점",
+        easy_kr: "과목 이수 점수",
+        easy_en: "Academic Credit",
+        key_expression: "학점",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "과목 이수 점수" : "Academic Credit"
+      },
+      "학사경고": {
+        kr: "학사경고",
+        easy_kr: "성적이 낮아 받는 경고",
+        easy_en: "Academic Probation",
+        key_expression: "학사경고",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "성적이 낮아 받는 경고" : "Academic Probation"
+      },
+      "출석률": {
+        kr: "출석률",
+        easy_kr: "수업 출석 비율",
+        easy_en: "Attendance Rate",
+        key_expression: "출석률",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "수업 출석 비율" : "Attendance Rate"
+      },
+      "졸업요건": {
+        kr: "졸업요건",
+        easy_kr: "졸업하기 위해 필요한 조건",
+        easy_en: "Graduation Requirements",
+        key_expression: "졸업요건",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "졸업하기 위해 필요한 조건" : "Graduation Requirements"
+      },
+      "학번": {
+        kr: "학번",
+        easy_kr: "학생 개인 번호",
+        easy_en: "Student ID Number",
+        key_expression: "학번",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학생 개인 번호" : "Student ID Number"
+      },
+      "학생증": {
+        kr: "학생증",
+        easy_kr: "학생 신분증",
+        easy_en: "Student ID Card",
+        key_expression: "학생증",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학생 신분증" : "Student ID Card"
+      },
+      "국제교류처": {
+        kr: "국제교류처",
+        easy_kr: "유학생 업무를 담당하는 부서",
+        easy_en: "International Office",
+        key_expression: "국제교류처",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "유학생 업무를 담당하는 부서" : "International Office"
+      },
+      "지도교수": {
+        kr: "지도교수",
+        easy_kr: "학생을 지도하는 교수",
+        easy_en: "Academic Advisor",
+        key_expression: "지도교수",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "학생을 지도하는 교수" : "Academic Advisor"
+      },
+      "계절학기": {
+        kr: "계절학기",
+        easy_kr: "방학 중 열리는 학기",
+        easy_en: "Summer/Winter Semester",
+        key_expression: "계절학기",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "방학 중 열리는 학기" : "Summer/Winter Semester"
+      },
+      "강의계획서": {
+        kr: "강의계획서",
+        easy_kr: "수업 계획이 적힌 문서",
+        easy_en: "Syllabus",
+        key_expression: "강의계획서",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "수업 계획이 적힌 문서" : "Syllabus"
+      },
+      "학점교류": {
+        kr: "학점교류",
+        easy_kr: "다른 학교 학점을 인정받는 제도",
+        easy_en: "Credit Exchange",
+        key_expression: "학점교류",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "다른 학교 학점을 인정받는 제도" : "Credit Exchange"
+      },
+      "복수전공": {
+        kr: "복수전공",
+        easy_kr: "두 개 전공을 함께 공부하는 것",
+        easy_en: "Double Major",
+        key_expression: "복수전공",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "두 개 전공을 함께 공부하는 것" : "Double Major"
+      },
+      "부전공": {
+        kr: "부전공",
+        easy_kr: "추가로 배우는 작은 전공",
+        easy_en: "Minor",
+        key_expression: "부전공",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "추가로 배우는 작은 전공" : "Minor"
+      },
+      "조기졸업": {
+        kr: "조기졸업",
+        easy_kr: "예정된 기간보다 빨리 졸업하는 것",
+        easy_en: "Early Graduation",
+        key_expression: "조기졸업",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "예정된 기간보다 빨리 졸업하는 것" : "Early Graduation"
+      },
+      "졸업유예": {
+        kr: "졸업유예",
+        easy_kr: "졸업을 미루는 것",
+        easy_en: "Graduation Deferral",
+        key_expression: "졸업유예",
+        category: "🏫 학교 · 학사 행정 관련",
+        context: lang === 'kr' ? "졸업을 미루는 것" : "Graduation Deferral"
+      },
+      "시간제 취업": {
+        kr: "시간제 취업",
+        easy_kr: "일정 시간만 일하는 아르바이트",
+        easy_en: "Part-time Employment",
+        key_expression: "시간제 취업",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "일정 시간만 일하는 아르바이트" : "Part-time Employment"
+      },
+      "근로계약서": {
+        kr: "근로계약서",
+        easy_kr: "일하기 전에 작성하는 계약서",
+        easy_en: "Employment Contract",
+        key_expression: "근로계약서",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "일하기 전에 작성하는 계약서" : "Employment Contract"
+      },
+      "최저임금": {
+        kr: "최저임금",
+        easy_kr: "법으로 정해진 최소 시급",
+        easy_en: "Minimum Wage",
+        key_expression: "최저임금",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "법으로 정해진 최소 시급" : "Minimum Wage"
+      },
+      "급여명세서": {
+        kr: "급여명세서",
+        easy_kr: "월급 내역이 적힌 문서",
+        easy_en: "Pay Stub",
+        key_expression: "급여명세서",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "월급 내역이 적힌 문서" : "Pay Stub"
+      },
+      "시급": {
+        kr: "시급",
+        easy_kr: "한 시간당 받는 돈",
+        easy_en: "Hourly Wage",
+        key_expression: "시급",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "한 시간당 받는 돈" : "Hourly Wage"
+      },
+      "주휴수당": {
+        kr: "주휴수당",
+        easy_kr: "일정 조건 충족 시 받는 추가 수당",
+        easy_en: "Weekly Holiday Allowance",
+        key_expression: "주휴수당",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "일정 조건 충족 시 받는 추가 수당" : "Weekly Holiday Allowance"
+      },
+      "4대보험": {
+        kr: "4대보험",
+        easy_kr: "국민연금, 건강보험 등 4가지 보험",
+        easy_en: "Four Major Insurances",
+        key_expression: "4대보험",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "국민연금, 건강보험 등 4가지 보험" : "Four Major Insurances"
+      },
+      "인턴십": {
+        kr: "인턴십",
+        easy_kr: "실무 경험을 위한 임시 근무",
+        easy_en: "Internship",
+        key_expression: "인턴십",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "실무 경험을 위한 임시 근무" : "Internship"
+      },
+      "취업비자": {
+        kr: "취업비자",
+        easy_kr: "한국에서 일하기 위한 비자",
+        easy_en: "Work Visa",
+        key_expression: "취업비자",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "한국에서 일하기 위한 비자" : "Work Visa"
+      },
+      "이력서": {
+        kr: "이력서",
+        easy_kr: "학력과 경력을 적는 문서",
+        easy_en: "Resume",
+        key_expression: "이력서",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "학력과 경력을 적는 문서" : "Resume"
+      },
+      "자기소개서": {
+        kr: "자기소개서",
+        easy_kr: "자신을 소개하는 글",
+        easy_en: "Cover Letter",
+        key_expression: "자기소개서",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "자신을 소개하는 글" : "Cover Letter"
+      },
+      "원천징수": {
+        kr: "원천징수",
+        easy_kr: "월급에서 세금을 미리 빼는 것",
+        easy_en: "Withholding Tax",
+        key_expression: "원천징수",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "월급에서 세금을 미리 빼는 것" : "Withholding Tax"
+      },
+      "세금 환급": {
+        kr: "세금 환급",
+        easy_kr: "낸 세금을 돌려받는 것",
+        easy_en: "Tax Refund",
+        key_expression: "세금 환급",
+        category: "💼 아르바이트 · 취업 관련",
+        context: lang === 'kr' ? "낸 세금을 돌려받는 것" : "Tax Refund"
+      },
+      "국민건강보험": {
+        kr: "국민건강보험",
+        easy_kr: "한국의 국가 건강보험 제도",
+        easy_en: "National Health Insurance",
+        key_expression: "국민건강보험",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "한국의 국가 건강보험 제도" : "National Health Insurance"
+      },
+      "건강보험료": {
+        kr: "건강보험료",
+        easy_kr: "건강보험에 내는 돈",
+        easy_en: "Health Insurance Fee",
+        key_expression: "건강보험료",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "건강보험에 내는 돈" : "Health Insurance Fee"
+      },
+      "피부양자": {
+        kr: "피부양자",
+        easy_kr: "가족 보험 혜택을 함께 받는 사람",
+        easy_en: "Dependent",
+        key_expression: "피부양자",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "가족 보험 혜택을 함께 받는 사람" : "Dependent"
+      },
+      "건강검진": {
+        kr: "건강검진",
+        easy_kr: "건강 상태를 확인하는 검사",
+        easy_en: "Health Checkup",
+        key_expression: "건강검진",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "건강 상태를 확인하는 검사" : "Health Checkup"
+      },
+      "예방접종": {
+        kr: "예방접종",
+        easy_kr: "병 예방을 위한 주사",
+        easy_en: "Vaccination",
+        key_expression: "예방접종",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "병 예방을 위한 주사" : "Vaccination"
+      },
+      "진단서": {
+        kr: "진단서",
+        easy_kr: "병원 진료 내용을 증명하는 서류",
+        easy_en: "Medical Certificate",
+        key_expression: "진단서",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "병원 진료 내용을 증명하는 서류" : "Medical Certificate"
+      },
+      "처방전": {
+        kr: "처방전",
+        easy_kr: "약 처방 내용이 적힌 문서",
+        easy_en: "Prescription",
+        key_expression: "처방전",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "약 처방 내용이 적힌 문서" : "Prescription"
+      },
+      "입원": {
+        kr: "입원",
+        easy_kr: "병원에 머물며 치료받는 것",
+        easy_en: "Hospitalization",
+        key_expression: "입원",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "병원에 머물며 치료받는 것" : "Hospitalization"
+      },
+      "퇴원": {
+        kr: "퇴원",
+        easy_kr: "병원 치료 후 나오는 것",
+        easy_en: "Discharge",
+        key_expression: "퇴원",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "병원 치료 후 나오는 것" : "Discharge"
+      },
+      "응급실": {
+        kr: "응급실",
+        easy_kr: "응급환자를 치료하는 곳",
+        easy_en: "Emergency Room",
+        key_expression: "응급실",
+        category: "🏥 건강보험 · 의료 관련",
+        context: lang === 'kr' ? "응급환자를 치료하는 곳" : "Emergency Room"
+      },
+      "계좌개설": {
+        kr: "계좌개설",
+        easy_kr: "은행 계좌를 만드는 것",
+        easy_en: "Opening a Bank Account",
+        key_expression: "계좌개설",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "은행 계좌를 만드는 것" : "Opening a Bank Account"
+      },
+      "계좌번호": {
+        kr: "계좌번호",
+        easy_kr: "은행 계좌 번호",
+        easy_en: "Bank Account Number",
+        key_expression: "계좌번호",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "은행 계좌 번호" : "Bank Account Number"
+      },
+      "통장사본": {
+        kr: "통장사본",
+        easy_kr: "통장 정보를 복사한 문서",
+        easy_en: "Copy of Bankbook",
+        key_expression: "통장사본",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "통장 정보를 복사한 문서" : "Copy of Bankbook"
+      },
+      "체크카드": {
+        kr: "체크카드",
+        easy_kr: "계좌와 연결된 카드",
+        easy_en: "Debit Card",
+        key_expression: "체크카드",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "계좌와 연결된 카드" : "Debit Card"
+      },
+      "해외송금": {
+        kr: "해외송금",
+        easy_kr: "해외로 돈을 보내는 것",
+        easy_en: "Overseas Remittance",
+        key_expression: "해외송금",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "해외로 돈을 보내는 것" : "Overseas Remittance"
+      },
+      "환전": {
+        kr: "환전",
+        easy_kr: "돈을 다른 나라 화폐로 바꾸는 것",
+        easy_en: "Currency Exchange",
+        key_expression: "환전",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "돈을 다른 나라 화폐로 바꾸는 것" : "Currency Exchange"
+      },
+      "환율": {
+        kr: "환율",
+        easy_kr: "화폐 교환 비율",
+        easy_en: "Exchange Rate",
+        key_expression: "환율",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "화폐 교환 비율" : "Exchange Rate"
+      },
+      "수수료": {
+        kr: "수수료",
+        easy_kr: "서비스 이용 비용",
+        easy_en: "Service Fee",
+        key_expression: "수수료",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "서비스 이용 비용" : "Service Fee"
+      },
+      "자동이체": {
+        kr: "자동이체",
+        easy_kr: "자동으로 돈이 보내지는 기능",
+        easy_en: "Automatic Transfer",
+        key_expression: "자동이체",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "자동으로 돈이 보내지는 기능" : "Automatic Transfer"
+      },
+      "공동인증서": {
+        kr: "공동인증서",
+        easy_kr: "온라인 본인 확인 인증서",
+        easy_en: "Digital Certificate",
+        key_expression: "공동인증서",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "온라인 본인 확인 인증서" : "Digital Certificate"
+      },
+      "휴대폰 본인인증": {
+        kr: "휴대폰 본인인증",
+        easy_kr: "휴대폰으로 본인을 확인하는 절차",
+        easy_en: "Mobile Identity Verification",
+        key_expression: "휴대폰 본인인증",
+        category: "💰 금융 · 은행 관련",
+        context: lang === 'kr' ? "휴대폰으로 본인을 확인하는 절차" : "Mobile Identity Verification"
+      },
+      "전입신고": {
+        kr: "전입신고",
+        easy_kr: "새 주소를 정부에 등록하는 것",
+        easy_en: "Change of Address Registration",
+        key_expression: "전입신고",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "새 주소를 정부에 등록하는 것" : "Change of Address Registration"
+      },
+      "임대차계약": {
+        kr: "임대차계약",
+        easy_kr: "집을 빌릴 때 작성하는 계약",
+        easy_en: "Lease Contract",
+        key_expression: "임대차계약",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "집을 빌릴 때 작성하는 계약" : "Lease Contract"
+      },
+      "보증금": {
+        kr: "보증금",
+        easy_kr: "계약 전에 맡기는 큰 금액",
+        easy_en: "Deposit",
+        key_expression: "보증금",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "계약 전에 맡기는 큰 금액" : "Deposit"
+      },
+      "월세": {
+        kr: "월세",
+        easy_kr: "매달 내는 집세",
+        easy_en: "Monthly Rent",
+        key_expression: "월세",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "매달 내는 집세" : "Monthly Rent"
+      },
+      "전세": {
+        kr: "전세",
+        easy_kr: "큰 보증금을 내고 월세 없이 사는 제도",
+        easy_en: "Jeonse Rental",
+        key_expression: "전세",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "큰 보증금을 내고 월세 없이 사는 제도" : "Jeonse Rental"
+      },
+      "관리비": {
+        kr: "관리비",
+        easy_kr: "건물 관리 비용",
+        easy_en: "Maintenance Fee",
+        key_expression: "관리비",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "건물 관리 비용" : "Maintenance Fee"
+      },
+      "공과금": {
+        kr: "공과금",
+        easy_kr: "전기·수도·가스 요금",
+        easy_en: "Utility Bills",
+        key_expression: "공과금",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "전기·수도·가스 요금" : "Utility Bills"
+      },
+      "임대인": {
+        kr: "임대인",
+        easy_kr: "집을 빌려주는 사람",
+        easy_en: "Landlord",
+        key_expression: "임대인",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "집을 빌려주는 사람" : "Landlord"
+      },
+      "임차인": {
+        kr: "임차인",
+        easy_kr: "집을 빌려 사는 사람",
+        easy_en: "Tenant",
+        key_expression: "임차인",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "집을 빌려 사는 사람" : "Tenant"
+      },
+      "확정일자": {
+        kr: "확정일자",
+        easy_kr: "임대차 계약을 공식 인정받는 절차",
+        easy_en: "Fixed Date Registration",
+        key_expression: "확정일자",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "임대차 계약을 공식 인정받는 절차" : "Fixed Date Registration"
+      },
+      "기숙사": {
+        kr: "기숙사",
+        easy_kr: "학교에서 제공하는 숙소",
+        easy_en: "Dormitory",
+        key_expression: "기숙사",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "학교에서 제공하는 숙소" : "Dormitory"
+      },
+      "공인중개사": {
+        kr: "공인중개사",
+        easy_kr: "부동산 계약을 도와주는 전문가",
+        easy_en: "Licensed Real Estate Agent",
+        key_expression: "공인중개사",
+        category: "🏠 주거 · 생활 행정 관련",
+        context: lang === 'kr' ? "부동산 계약을 도와주는 전문가" : "Licensed Real Estate Agent"
+      },
+      "주민센터": {
+        kr: "주민센터",
+        easy_kr: "주민 행정 업무를 처리하는 기관",
+        easy_en: "Community Service Center",
+        key_expression: "주민센터",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "주민 행정 업무를 처리하는 기관" : "Community Service Center"
+      },
+      "구청": {
+        kr: "구청",
+        easy_kr: "지역 행정 기관",
+        easy_en: "District Office",
+        key_expression: "구청",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "지역 행정 기관" : "District Office"
+      },
+      "시청": {
+        kr: "시청",
+        easy_kr: "도시 행정 기관",
+        easy_en: "City Hall",
+        key_expression: "시청",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "도시 행정 기관" : "City Hall"
+      },
+      "세무서": {
+        kr: "세무서",
+        easy_kr: "세금 업무를 처리하는 기관",
+        easy_en: "Tax Office",
+        key_expression: "세무서",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "세금 업무를 처리하는 기관" : "Tax Office"
+      },
+      "국세청": {
+        kr: "국세청",
+        easy_kr: "국가 세금 기관",
+        easy_en: "National Tax Service",
+        key_expression: "국세청",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "국가 세금 기관" : "National Tax Service"
+      },
+      "민원서류": {
+        kr: "민원서류",
+        easy_kr: "행정 업무에 필요한 서류",
+        easy_en: "Civil Documents",
+        key_expression: "민원서류",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "행정 업무에 필요한 서류" : "Civil Documents"
+      },
+      "정부24": {
+        kr: "정부24",
+        easy_kr: "한국 정부 민원 서비스 사이트",
+        easy_en: "Government24",
+        key_expression: "정부24",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "한국 정부 민원 서비스 사이트" : "Government24"
+      },
+      "주민등록등본": {
+        kr: "주민등록등본",
+        easy_kr: "주소와 가족 정보가 적힌 서류",
+        easy_en: "Resident Registration Copy",
+        key_expression: "주민등록등본",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "주소와 가족 정보가 적힌 서류" : "Resident Registration Copy"
+      },
+      "가족관계증명서": {
+        kr: "가족관계증명서",
+        easy_kr: "가족 관계를 증명하는 문서",
+        easy_en: "Family Relation Certificate",
+        key_expression: "가족관계증명서",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "가족 관계를 증명하는 문서" : "Family Relation Certificate"
+      },
+      "사실증명서": {
+        kr: "사실증명서",
+        easy_kr: "특정 사실을 증명하는 서류",
+        easy_en: "Certificate of Fact",
+        key_expression: "사실증명서",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "특정 사실을 증명하는 서류" : "Certificate of Fact"
+      },
+      "위임장": {
+        kr: "위임장",
+        easy_kr: "다른 사람에게 권한을 맡기는 문서",
+        easy_en: "Power of Attorney",
+        key_expression: "위임장",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "다른 사람에게 권한을 맡기는 문서" : "Power of Attorney"
+      },
+      "본인확인": {
+        kr: "본인확인",
+        easy_kr: "본인이 맞는지 확인하는 절차",
+        easy_en: "Identity Verification",
+        key_expression: "본인확인",
+        category: "🏛️ 정부 · 민원 관련",
+        context: lang === 'kr' ? "본인이 맞는지 확인하는 절차" : "Identity Verification"
+      }
+    });
+
+    const getTaskName = (lang, taskIdx) => {
+      const en = ["Visa Extension", "ARC Application", "Address Change"];
+      const kr = ["비자 연장", "외국인등록증 발급", "체류지 변경 신고"];
+      return lang === 'kr' ? kr[taskIdx] : en[taskIdx];
+    };
+    
+    // Map goalIdx to subId for the Home Screen quick action
+    const getTaskSubId = (idx) => {
+      const map = ['visa_ext', 'arc', 'address'];
+      return map[idx] || 'visa_ext';
+    };
+
+    const getEspDialogue = (lang) => {
+      return [
+        { role: 'officer', textEn: "What documents did you bring today?", textKr: "오늘 어떤 서류 가져오셨나요?", speak: "What documents did you bring today?", speakLang: 'en-US' },
+        { role: 'student', textEn: "I brought my passport, ARC, and certificate of enrollment.", textKr: "여권, 등록증, 재학증명서를 가져왔습니다.", speak: "여권, 등록증, 재학증명서를 가져왔습니다.", speakLang: 'ko-KR' },
+        { role: 'officer', textEn: "Everything looks good. Please pay the fee over there.", textKr: "서류 다 맞네요. 저쪽에서 수수료 납부해주세요.", speak: "Everything looks good. Please pay the fee over there.", speakLang: 'en-US' }
+      ]
+    };
+
+    const generateAutoTitle = (text, lang) => {
+      const lower = text.toLowerCase();
+      const isKr = lang === 'kr';
+      
+      // Category 1: Visa / ARC / Residence
+      if (lower.includes('비자') || lower.includes('연장') || lower.includes('visa') || lower.includes('extend')) {
+        return isKr ? '비자 연장 관련' : 'Visa Extension Inquiry';
+      }
+      if (lower.includes('외국인등록') || lower.includes('등록증') || lower.includes('arc') || lower.includes('alien')) {
+        return isKr ? '외국인등록증 관련' : 'ARC Application Inquiry';
+      }
+      if (lower.includes('체류지') || lower.includes('주소') || lower.includes('이사') || lower.includes('address') || lower.includes('residence') || lower.includes('move')) {
+        return isKr ? '체류지 변경 신고 관련' : 'Address Change Report';
+      }
+      if (lower.includes('재입국') || lower.includes('re-entry') || lower.includes('reentry')) {
+        return isKr ? '재입국 허가 관련' : 'Re-entry Permit Inquiry';
+      }
+      if (lower.includes('아르바이트') || lower.includes('취업') || lower.includes('근로') || lower.includes('일자리') || lower.includes('work') || lower.includes('job') || lower.includes('part-time')) {
+        return isKr ? '시간제 취업 허가 관련' : 'Part-time Work Permit';
+      }
+
+      // Category 2: Health / Insurance / Hospital
+      if (lower.includes('보험') || lower.includes('건강보험') || lower.includes('insurance')) {
+        return isKr ? '건강보험 관련' : 'Health Insurance Inquiry';
+      }
+      if (lower.includes('병원') || lower.includes('진료') || lower.includes('약국') || lower.includes('의료') || lower.includes('hospital') || lower.includes('clinic') || lower.includes('doctor')) {
+        return isKr ? '병원/의료 이용 문의' : 'Hospital Visit Inquiry';
+      }
+      if (lower.includes('응급') || lower.includes('119') || lower.includes('emergency')) {
+        return isKr ? '응급 상황 대처 문의' : 'Emergency Situation Inquiry';
+      }
+
+      // Category 3: Academic
+      if (lower.includes('휴학') || lower.includes('복학') || lower.includes('leave') || lower.includes('return')) {
+        return isKr ? '휴학/복학 안내' : 'Leave of Absence / Return';
+      }
+      if (lower.includes('교류처') || lower.includes('국제교류') || lower.includes('international office')) {
+        return isKr ? '국제교류처 문의' : 'International Office Inquiry';
+      }
+      if (lower.includes('학점') || lower.includes('수강') || lower.includes('course') || lower.includes('class')) {
+        return isKr ? '학사 행정/수강 관련' : 'Course & Academic Inquiry';
+      }
+
+      // Category 4: Finance / Banking
+      if (lower.includes('카드') || lower.includes('은행') || lower.includes('계좌') || lower.includes('송금') || lower.includes('card') || lower.includes('bank') || lower.includes('account')) {
+        return isKr ? '은행/카드 발급 관련' : 'Banking/Card Inquiry';
+      }
+      if (lower.includes('휴대폰') || lower.includes('핸드폰') || lower.includes('개통') || lower.includes('유심') || lower.includes('phone') || lower.includes('sim') || lower.includes('telecom')) {
+        return isKr ? '휴대폰 개통 문의' : 'Mobile Plan Inquiry';
+      }
+      if (lower.includes('등록금') || lower.includes('학비') || lower.includes('tuition') || lower.includes('fee')) {
+        return isKr ? '등록금 납부 관련' : 'Tuition Payment Inquiry';
+      }
+
+      // Fallback: Truncate
+      return text.length > 20 ? text.slice(0, 20) + '...' : text;
+    };
+
+    const COUNTRIES = [
+      { code: 'VN', emoji: '🇻🇳', kr: '베트남', en: 'Vietnam' },
+      { code: 'CN', emoji: '🇨🇳', kr: '중국', en: 'China' },
+      { code: 'UZ', emoji: '🇺🇿', kr: '우즈베키스탄', en: 'Uzbekistan' },
+      { code: 'MN', emoji: '🇲🇳', kr: '몽골', en: 'Mongolia' },
+      { code: 'JP', emoji: '🇯🇵', kr: '일본', en: 'Japan' },
+      { code: 'US', emoji: '🇺🇸', kr: '미국', en: 'United States' },
+      { code: 'NP', emoji: '🇳🇵', kr: '네팔', en: 'Nepal' },
+      { code: 'ID', emoji: '🇮🇩', kr: '인도네시아', en: 'Indonesia' },
+      { code: 'FR', emoji: '🇫🇷', kr: '프랑스', en: 'France' },
+      { code: 'DE', emoji: '🇩🇪', kr: '독일', en: 'Germany' },
+      { code: 'IN', emoji: '🇮🇳', kr: '인도', en: 'India' },
+      { code: 'BD', emoji: '🇧🇩', kr: '방글라데시', en: 'Bangladesh' },
+      { code: 'PK', emoji: '🇵🇰', kr: '파키스탄', en: 'Pakistan' },
+      { code: 'MM', emoji: '🇲🇲', kr: '미얀마', en: 'Myanmar' },
+      { code: 'RU', emoji: '🇷🇺', kr: '러시아', en: 'Russia' },
+      { code: 'KZ', emoji: '🇰🇿', kr: '카자흐스탄', en: 'Kazakhstan' },
+      { code: 'BR', emoji: '🇧🇷', kr: '브라질', en: 'Brazil' },
+      { code: 'GB', emoji: '🇬🇧', kr: '영국', en: 'United Kingdom' },
+      { code: 'CA', emoji: '🇨🇦', kr: '캐나다', en: 'Canada' },
+      { code: 'AU', emoji: '🇦🇺', kr: '호주', en: 'Australia' },
+      { code: 'PH', emoji: '🇵🇭', kr: '필리핀', en: 'Philippines' },
+      { code: 'MY', emoji: '🇲🇾', kr: '말레이시아', en: 'Malaysia' },
+      { code: 'TW', emoji: '🇹🇼', kr: '대만', en: 'Taiwan' },
+      { code: 'TH', emoji: '🇹🇭', kr: '태국', en: 'Thailand' },
+      { code: 'SG', emoji: '🇸🇬', kr: '싱가포르', en: 'Singapore' },
+      { code: 'MX', emoji: '🇲🇽', kr: '멕시코', en: 'Mexico' },
+      { code: 'TR', emoji: '🇹🇷', kr: '터키 (튀르키예)', en: 'Turkey' },
+      { code: 'KG', emoji: '🇰🇬', kr: '키르기스스탄', en: 'Kyrgyzstan' },
+      { code: 'TJ', emoji: '🇹🇯', kr: '타지키스탄', en: 'Tajikistan' },
+      { code: 'KH', emoji: '🇰🇭', kr: '캄보디아', en: 'Cambodia' },
+      { code: 'LK', emoji: '🇱🇰', kr: '스리랑카', en: 'Sri Lanka' },
+      { code: 'ES', emoji: '🇪🇸', kr: '스페인', en: 'Spain' },
+      { code: 'IT', emoji: '🇮🇹', kr: '이탈리아', en: 'Italy' },
+      { code: 'NL', emoji: '🇳🇱', kr: '네덜란드', en: 'Netherlands' },
+      { code: 'UA', emoji: '🇺🇦', kr: '우크라이나', en: 'Ukraine' },
+      { code: 'MA', emoji: '🇲🇦', kr: '모로코', en: 'Morocco' },
+      { code: 'NG', emoji: '🇳🇬', kr: '나이지리아', en: 'Nigeria' },
+      { code: 'GH', emoji: '🇬🇭', kr: '가나', en: 'Ghana' },
+      { code: 'CM', emoji: '🇨🇲', kr: '카메룬', en: 'Cameroon' },
+      { code: 'IR', emoji: '🇮🇷', kr: '이란', en: 'Iran' },
+      { code: 'EG', emoji: '🇪🇬', kr: '이집트', en: 'Egypt' },
+      { code: 'ET', emoji: '🇪🇹', kr: '에티오피아', en: 'Ethiopia' },
+      { code: 'KE', emoji: '🇰🇪', kr: '케냐', en: 'Kenya' },
+      { code: 'ZA', emoji: '🇿🇦', kr: '남아프리카공화국', en: 'South Africa' }
+    ];
+
+    const App = () => {
+      const [screen, setScreen] = useState('splash');
+      const [lang, setLang] = useState('en'); 
+      const [user, setUser] = useState(null);
+      const [activeCategory, setActiveCategory] = useState(null);
+      const [selectedSub, setSelectedSub] = useState(null);
+      
+      // AI Chat State
+      const [aiConversations, setAiConversations] = useState(() => {
+        try {
+          const saved = localStorage.getItem("for_in_a_ai_conversations");
+          if (saved) return JSON.parse(saved);
+          
+          // Migrate existing messages if present
+          const oldMessages = localStorage.getItem("for_in_a_ai_messages");
+          if (oldMessages) {
+            const parsed = JSON.parse(oldMessages);
+            if (parsed && parsed.length > 0) {
+              const firstUserMsg = parsed.find(m => m.role === 'user');
+              const title = firstUserMsg ? (firstUserMsg.textKr || firstUserMsg.textEn || "이전 대화") : "이전 대화";
+              const initialLang = localStorage.getItem('for_in_a_lang') || 'en';
+              const migratedSession = {
+                id: "migrated_" + Date.now(),
+                title: generateAutoTitle(title, initialLang),
+                timestamp: new Date().toLocaleDateString('ko-KR', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+                messages: parsed
+              };
+              return [migratedSession];
+            }
+          }
+          return [];
+        } catch(e) { return []; }
+      });
+
+      const [activeSessionId, setActiveSessionId] = useState(() => {
+        return localStorage.getItem("for_in_a_active_session_id") || null;
+      });
+
+      const [aiTab, setAiTab] = useState('chat'); // 'chat' or 'archive'
+
+      const [aiMessages, setAiMessages] = useState(() => {
+        try {
+          const savedId = localStorage.getItem("for_in_a_active_session_id");
+          const savedConversations = localStorage.getItem("for_in_a_ai_conversations");
+          if (savedId && savedConversations) {
+            const conversations = JSON.parse(savedConversations);
+            const active = conversations.find(c => String(c.id) === String(savedId));
+            if (active) return active.messages;
+          }
+        } catch(e) {}
+        return [{ 
+          role: 'ai', 
+          textKr: "안녕하세요! 저는 AI 행정 도우미입니다. 비자, 학교생활, 보험 등 궁금한 점을 자연스럽게 물어보세요! (예: '비자 연장할 때 무슨 서류가 필요해?')", 
+          textEn: "Hello! I'm your AI Admin Assistant. Ask me anything about visas, campus life, or insurance! (e.g., 'What documents do I need for a visa extension?')" 
+        }];
+      });
+
+      const [aiInput, setAiInput] = useState('');
+      const [isAiTyping, setIsAiTyping] = useState(false);
+      const messagesEndRef = useRef(null);
+
+      // Sync with localStorage
+      useEffect(() => {
+        localStorage.setItem("for_in_a_ai_conversations", JSON.stringify(aiConversations));
+      }, [aiConversations]);
+
+      useEffect(() => {
+        if (activeSessionId) {
+          localStorage.setItem("for_in_a_active_session_id", activeSessionId);
+        } else {
+          localStorage.removeItem("for_in_a_active_session_id");
+        }
+      }, [activeSessionId]);
+
+      useEffect(() => {
+        localStorage.setItem("for_in_a_ai_messages", JSON.stringify(aiMessages));
+      }, [aiMessages]);
+
+      const tData = i18n[lang];
+      const DICT = getAdminDict(lang);
+
+      const [tempUser, setTempUser] = useState({
+        name: '', nationality: '', visa: 'D-2-2', statusIdx: 0, school: '', 
+        stayStatus: '', housingIdx: 0, goalIdx: 0, deadlines: [{ id: 'visa', date: '2024-12-31' }, { id: 'insurance', date: '' }, { id: 'tuition', date: '' }, { id: 'housing', date: '' }]
+      });
+      const [starredGuides, setStarredGuides] = useState([]);
+      const [isOpenCountry, setIsOpenCountry] = useState(false);
+      const [countrySearch, setCountrySearch] = useState('');
+      const [isCustomCountry, setIsCustomCountry] = useState(false);
+
+      const getSelectedCountry = () => {
+        if (!tempUser.nationality) return null;
+        const matched = COUNTRIES.find(c => 
+          tempUser.nationality.toLowerCase().includes(c.kr.toLowerCase()) || 
+          tempUser.nationality.toLowerCase().includes(c.en.toLowerCase()) || 
+          tempUser.nationality.toLowerCase().includes(c.emoji)
+        );
+        return matched || null;
+      };
+      const [taskChecklists, setTaskChecklists] = useState({});
+      const [selectedTerm, setSelectedTerm] = useState(null);
+      const [currentMonth, setCurrentMonth] = useState(new Date());
+      const [dictCategory, setDictCategory] = useState("전체보기");
+      const [savedDictTerms, setSavedDictTerms] = useState(() => {
+        try {
+          const saved = localStorage.getItem("for_in_a_saved_terms");
+          return saved ? JSON.parse(saved) : [];
+        } catch(e) { return []; }
+      });
+      
+      const toggleSaveTerm = (e, termKey) => {
+        e.stopPropagation();
+        setSavedDictTerms(prev => {
+          const newTerms = prev.includes(termKey) ? prev.filter(t => t !== termKey) : [...prev, termKey];
+          localStorage.setItem("for_in_a_saved_terms", JSON.stringify(newTerms));
+          return newTerms;
+        });
+      };
+      const [activeStep, setActiveStep] = useState(0);
+
+      const calculateDDayVal = (dateStr) => {
+        if(!dateStr) return null;
+        const target = new Date(dateStr);
+        target.setHours(0, 0, 0, 0);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const diffTime = target - today;
+        return Math.round(diffTime / (1000 * 60 * 60 * 24));
+      };
+
+      // D-Day Checklist State
+      const [dDayChecklists, setDDayChecklists] = useState(() => {
+        try {
+          const saved = localStorage.getItem("for_in_a_dday_checklists");
+          return saved ? JSON.parse(saved) : {};
+        } catch(e) { return {}; }
+      });
+
+      const [expandedDDays, setExpandedDDays] = useState({});
+      const toggleDDayExpand = (dId) => {
+        setExpandedDDays(prev => ({ ...prev, [dId]: !prev[dId] }));
+      };
+
+      const toggleDDayCheck = (deadlineId, itemIdx) => {
+        setDDayChecklists(prev => {
+          const newState = { ...prev };
+          if (!newState[deadlineId]) newState[deadlineId] = [];
+          newState[deadlineId][itemIdx] = !newState[deadlineId][itemIdx];
+          localStorage.setItem("for_in_a_dday_checklists", JSON.stringify(newState));
+          return newState;
+        });
+      };
+
+      const handleDeleteDDay = (dId) => {
+        if(window.confirm(lang === 'kr' ? '해당 디데이를 삭제하시겠습니까?' : 'Delete this D-Day?')) {
+          const newDeadlines = (user?.deadlines || []).filter(d => d.id !== dId);
+          const newUser = { ...user, deadlines: newDeadlines };
+          localStorage.setItem('for_in_a_final_user', JSON.stringify(newUser));
+          setUser(newUser);
+          setTempUser(newUser);
+        }
+      };
+
+      const getDDayChecklistItems = (id, lang) => {
+        const lists = {
+          visa: {
+            kr: ["예약 완료", "필요 서류 준비", "방문 및 서류 제출", "새 체류카드 수령"],
+            en: ["Reservation", "Prepare Docs", "Visit & Submit", "Receive ARC"]
+          },
+          insurance: {
+            kr: ["고지서 금액 확인", "가상계좌 입금완료"],
+            en: ["Check Bill Amount", "Transfer Money"]
+          },
+          tuition: {
+            kr: ["등록금 고지서 수령", "장학금 혜택 확인", "납부 완료"],
+            en: ["Receive Bill", "Check Scholarships", "Payment Done"]
+          },
+          housing: {
+            kr: ["계약서 서명", "보증금 입금", "체류지 변경 신고(14일내)"],
+            en: ["Sign Contract", "Deposit Paid", "Report Address (14 days)"]
+          }
+        };
+        const items = lists[id] ? lists[id][lang] : [];
+        return items.map((text, idx) => ({
+          text,
+          done: dDayChecklists[id]?.[idx] || false
+        }));
+      };
+
+      const getDDayMessage = (daysLeft, id, lang) => {
+        if (daysLeft < 0) return lang === 'kr' ? "기한이 지났습니다." : "Deadline passed.";
+        if (daysLeft === 0) return lang === 'kr' ? "🔔 오늘이 당일입니다!" : "🔔 Today is the D-Day!";
+        if (daysLeft <= 1) return lang === 'kr' ? "🔔 내일이 마감일입니다! 최종 점검하세요." : "🔔 Deadline is tomorrow! Final check.";
+        if (daysLeft <= 3) return lang === 'kr' ? "🔔 일정을 재확인하세요." : "🔔 Please double check your schedule.";
+        if (daysLeft <= 7) return lang === 'kr' ? "🔔 예약 및 제출 서류를 확인하세요." : "🔔 Check reservations & documents.";
+        if (daysLeft <= 14) return lang === 'kr' ? "🔔 필요 서류 준비를 시작해보세요." : "🔔 Start preparing required documents.";
+        if (daysLeft <= 30) return lang === 'kr' ? "🔔 준비를 시작할 시기입니다." : "🔔 Time to start preparing.";
+        return lang === 'kr' ? "아직 여유가 있습니다." : "You have plenty of time.";
+      };
+
+      const generateChecklistFor = (subId, l, school) => {
+        const isKr = l === 'kr';
+        let docs = [];
+        switch(subId) {
+          case 'visa_ext': docs = isKr ? ['여권 및 외국인등록증 원본', `${school || '대학교'} 재학증명서`, '성적증명서', '체류지 입증서류 (집 계약서)', '수수료 (60,000원)'] : ['Passport & ARC Original', `Enrollment Certificate (${school || 'Univ'})`, 'Transcript (GPA Check)', 'Proof of Residence (Contract)', 'Application Fee (60,000 KRW)']; break;
+          case 'arc': docs = isKr ? ['통합신청서', '여권용 사진 1매', '재학증명서', '수수료 (30,000원)'] : ['Application Form', '1 Photo (3.5x4.5cm)', 'Certificate of Enrollment', 'Fee (30,000 KRW)']; break;
+          case 'address': docs = isKr ? ['여권', '외국인등록증', '주택임대차계약서 (본인 명의)', '숙소제공확인서 (타인 명의 시)'] : ['Passport', 'ARC', 'Housing Contract', 'Accommodation Provider Form (if needed)']; break;
+          case 'reentry': docs = isKr ? ['여권', '외국인등록증', '통합신청서', '재입국 허가 사유서'] : ['Passport', 'ARC', 'Application Form', 'Reason for Re-entry']; break;
+          case 'work': docs = isKr ? ['표준근로계약서', '성적증명서', 'TOPIK 성적표', '사업자등록증 사본', '시간제 취업 확인서'] : ['Labor Contract', 'Transcript', 'TOPIK Certificate', 'Business Registration Copy', 'Part-time Work Confirmation']; break;
+          case 'insurance': docs = isKr ? ['건강보험료 납부 고지서 확인', '자동이체 신청 계좌'] : ['Health Insurance Bill', 'Bank Account for Auto-debit']; break;
+          case 'hospital': docs = isKr ? ['외국인등록증 (또는 모바일 건강보험증)', '진료비 결제용 카드'] : ['ARC or Mobile Health Insurance Card', 'Card for Medical Fee']; break;
+          case 'emergency': docs = isKr ? ['현재 위치 주소 파악', '응급실 방문용 신분증'] : ['Know your current address', 'ID for Emergency Room']; break;
+          case 'leave': docs = isKr ? ['휴학원서', '항공권 (출국 증빙용)', '외국인등록증 반납 준비'] : ['Leave of Absence Form', 'Flight Ticket (Proof of Departure)', 'ARC to return at airport']; break;
+          case 'intl': docs = isKr ? ['방문 전 필요 서류 확인', '학번 및 신분증 지참'] : ['Check required docs before visit', 'Student ID']; break;
+          case 'card': docs = isKr ? ['외국인등록증', '여권', '재학증명서', '본인 명의 휴대폰'] : ['ARC', 'Passport', 'Certificate of Enrollment', 'Phone in your name']; break;
+          case 'phone': docs = isKr ? ['외국인등록증 (또는 여권)', '가입비/유심비 결제 수단'] : ['ARC or Passport', 'Payment method for USIM']; break;
+          default: docs = isKr ? ['필요 서류 확인'] : ['Check Required Documents']; break;
+        }
+        return docs.map((text, i) => ({ id: Date.now() + i, text, done: false }));
+      };
+
+      const toggleStar = (subId) => {
+        setStarredGuides(prev => {
+          const isStarred = prev.includes(subId);
+          let newStarred;
+          if (isStarred) {
+            newStarred = prev.filter(id => id !== subId);
+            setTaskChecklists(tasks => {
+              const newTasks = { ...tasks };
+              delete newTasks[subId];
+              localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+              return newTasks;
+            });
+          } else {
+            newStarred = [...prev, subId];
+            setTaskChecklists(tasks => {
+              const newTasks = { ...tasks, [subId]: generateChecklistFor(subId, lang, user?.school || '') };
+              localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+              return newTasks;
+            });
+            alert(lang === 'kr' ? '할일 탭에 맞춤형 서류 체크리스트가 생성되었습니다!' : 'A custom document checklist has been generated in the Task tab!');
+          }
+          localStorage.setItem('for_in_a_starred', JSON.stringify(newStarred));
+          return newStarred;
+        });
+      };
+
+      useEffect(() => {
+        const savedLang = localStorage.getItem('for_in_a_lang');
+        if (savedLang) setLang(savedLang);
+
+        const savedUser = localStorage.getItem('for_in_a_final_user');
+        const savedStarred = localStorage.getItem('for_in_a_starred');
+        const savedTasks = localStorage.getItem('for_in_a_tasks');
+
+        if (savedUser) {
+          const parsed = JSON.parse(savedUser);
+          setUser(parsed);
+          setTempUser(parsed);
+          if (parsed.expiry && !parsed.deadlines) {
+            parsed.deadlines = [{ id: 'visa', date: parsed.expiry }, { id: 'insurance', date: '' }, { id: 'tuition', date: '' }, { id: 'housing', date: '' }];
+          }
+          if (!parsed.deadlines) {
+            parsed.deadlines = [{ id: 'visa', date: '' }, { id: 'insurance', date: '' }, { id: 'tuition', date: '' }, { id: 'housing', date: '' }];
+          }
+          setUser(parsed);
+          setTempUser(parsed);
+          setScreen('home');
+          if (savedStarred) setStarredGuides(JSON.parse(savedStarred));
+          if (savedTasks) setTaskChecklists(JSON.parse(savedTasks));
+        }
+      }, []);
+
+      // Initialize AI greeting when language changes or if empty
+      useEffect(() => {
+        setAiMessages(prev => {
+          if (prev.length === 0) {
+            return [{ 
+              role: 'ai', 
+              textKr: "안녕하세요! 저는 AI 행정 도우미입니다. 비자, 학교생활, 보험 등 궁금한 점을 자연스럽게 물어보세요! (예: '비자 연장할 때 무슨 서류가 필요해?')", 
+              textEn: "Hello! I'm your AI Admin Assistant. Ask me anything about visas, campus life, or insurance! (e.g., 'What documents do I need for a visa extension?')" 
+            }];
+          }
+          return prev;
+        });
+      }, [lang]);
+
+      useEffect(() => {
+        if (screen === 'ai' && messagesEndRef.current) {
+          messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
+        }
+      }, [aiMessages, screen, isAiTyping, aiTab]);
+
+      
+      const handleSaveProfile = () => {
+        if (!tempUser.name || !tempUser.school || !tempUser.nationality) {
+          alert(lang === 'kr' ? "필수 정보를 모두 입력해주세요." : "Please fill in all mandatory fields.");
+          return;
+        }
+        
+        const isEditing = !!user;
+        
+        localStorage.setItem('for_in_a_final_user', JSON.stringify(tempUser));
+        localStorage.setItem('for_in_a_lang', lang);
+        setUser(tempUser);
+        
+        if (!isEditing) {
+          const goalSubId = getTaskSubId(tempUser.goalIdx);
+          setStarredGuides([goalSubId]);
+          localStorage.setItem('for_in_a_starred', JSON.stringify([goalSubId]));
+          
+          const initialTask = { [goalSubId]: generateChecklistFor(goalSubId, lang, tempUser.school) };
+          setTaskChecklists(initialTask);
+          localStorage.setItem('for_in_a_tasks', JSON.stringify(initialTask));
+        } else if (tempUser.goalIdx !== user.goalIdx) {
+          const goalSubId = getTaskSubId(tempUser.goalIdx);
+          if (!starredGuides.includes(goalSubId)) {
+            const newStarred = [...starredGuides, goalSubId];
+            setStarredGuides(newStarred);
+            localStorage.setItem('for_in_a_starred', JSON.stringify(newStarred));
+            
+            const newTasks = { ...taskChecklists, [goalSubId]: generateChecklistFor(goalSubId, lang, tempUser.school) };
+            setTaskChecklists(newTasks);
+            localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+          }
+        }
+        
+        setScreen('home');
+      };
+
+      const toggleLanguage = () => {
+        const newLang = lang === 'en' ? 'kr' : 'en';
+        setLang(newLang);
+        localStorage.setItem('for_in_a_lang', newLang);
+        if (user) {
+          setTaskChecklists(tasks => {
+            const newTasks = {};
+            Object.keys(tasks).forEach(subId => {
+              const newItems = generateChecklistFor(subId, newLang, user.school);
+              newTasks[subId] = tasks[subId].map((oldItem, idx) => ({
+                ...oldItem,
+                text: newItems[idx]?.text || oldItem.text
+              }));
+            });
+            localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+            return newTasks;
+          });
+        }
+      };
+
+      const speak = (text, language = 'en-US') => {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          const msg = new SpeechSynthesisUtterance(text);
+          msg.lang = language;
+          window.speechSynthesis.speak(msg);
+        } else {
+          alert("TTS not supported.");
+        }
+      };
+
+      const handleSendAiMessage = () => {
+        if (!aiInput.trim()) return;
+        const userText = aiInput.trim();
+        const newMsg = { role: 'user', textKr: userText, textEn: userText };
+        setAiInput('');
+        setIsAiTyping(true);
+
+        let currentSessionId = activeSessionId;
+        let isNewSession = false;
+        if (!currentSessionId) {
+          currentSessionId = "session_" + Date.now();
+          isNewSession = true;
+        }
+
+        const updatedMessages = [...aiMessages, newMsg];
+        setAiMessages(updatedMessages);
+
+        setAiConversations(prev => {
+          if (isNewSession) {
+            const newSession = {
+              id: currentSessionId,
+              title: generateAutoTitle(userText, lang),
+              timestamp: new Date().toLocaleDateString(lang === 'kr' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
+              messages: updatedMessages
+            };
+            return [newSession, ...prev];
+          } else {
+            return prev.map(s => {
+              if (String(s.id) === String(currentSessionId)) {
+                return { 
+                  ...s, 
+                  messages: updatedMessages, 
+                  timestamp: new Date().toLocaleDateString(lang === 'kr' ? 'ko-KR' : 'en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) 
+                };
+              }
+              return s;
+            });
+          }
+        });
+
+        if (isNewSession) {
+          setActiveSessionId(currentSessionId);
+        }
+        
+        // Mock AI response to fulfill requirements
+        setTimeout(() => {
+          const mockReply = {
+            role: 'ai',
+            textKr: `현재 [${user?.visa || 'D-2-2'}] 비자를 소지하신 [${user?.name || '사용자'}]님의 상황에 맞춘 안내입니다.\n\n해당 업무를 위해서는 하이코리아(HiKorea) 웹사이트를 통해 관할 출입국사무소에 방문 예약을 먼저 하셔야 합니다.\n\n📚 어려운 행정 용어 풀이\n- 통합신청서: 모든 체류 관련 신청에 공통으로 사용하는 기본 서류 (A basic form for all applications)\n\n✅ 맞춤형 추천 준비 서류\n- 여권 및 외국인등록증 원본\n- [${user?.school || '대학교'}] 재학증명서\n- 체류지 입증서류 (부동산 임대차 계약서 등)\n- 수수료 (현금)\n\n🗣️ 실전 핵심 영어/한국어 표현\n"비자 연장 서류 제출하러 왔습니다."\n(I am here to submit documents for my visa extension.)\n\n추가로 궁금한 점이나 알고 싶은 서류가 더 있으신가요?`,
+            textEn: `Here is a customized guide for [${user?.name || 'User'}] holding a [${user?.visa || 'D-2-2'}] visa.\n\nFor this procedure, you must first make a reservation to visit your local immigration office via the HiKorea website.\n\n📚 Terminology Explained\n- 통합신청서 (Unified Application): A standard form used for all immigration-related applications.\n\n✅ Recommended Required Documents\n- Passport & ARC Original\n- Enrollment Certificate from [${user?.school || 'University'}]\n- Proof of Residence (e.g., Housing Contract)\n- Application Fee (Cash)\n\n🗣️ Key Expression to Practice\n"비자 연장 서류 제출하러 왔습니다."\n(I am here to submit documents for my visa extension.)\n\nDo you have any other questions or need info on specific documents?`
+          };
+          
+          setAiMessages(prev => {
+            const finalMessages = [...prev, mockReply];
+            setAiConversations(convs => convs.map(s => {
+              if (String(s.id) === String(currentSessionId)) {
+                return { ...s, messages: finalMessages };
+              }
+              return s;
+            }));
+            return finalMessages;
+          });
+          setIsAiTyping(false);
+        }, 1500);
+      };
+
+      const handleRenameSession = (sessionId, currentTitle) => {
+        const newTitle = prompt(
+          lang === 'kr' 
+            ? "새로운 대화 제목을 입력해주세요 (최대 30자):" 
+            : "Enter a new conversation title (max 30 chars):", 
+          currentTitle
+        );
+        if (newTitle === null) return; // User cancelled
+        const trimmed = newTitle.trim();
+        if (!trimmed) {
+          alert(lang === 'kr' ? "제목은 비워둘 수 없습니다." : "Title cannot be empty.");
+          return;
+        }
+        if (trimmed.length > 30) {
+          alert(lang === 'kr' ? "제목은 최대 30자까지 입력 가능합니다." : "Title can be up to 30 characters.");
+          return;
+        }
+        setAiConversations(prev => prev.map(s => {
+          if (String(s.id) === String(sessionId)) {
+            return { ...s, title: trimmed };
+          }
+          return s;
+        }));
+      };
+
+      // Function to render text with clickable dictionary terms
+      const renderTextWithDict = (text) => {
+        if (!text) return text;
+        let parts = [text];
+        Object.keys(DICT).forEach(term => {
+          parts = parts.flatMap(part => {
+            if (typeof part !== 'string') return part;
+            const regex = new RegExp(`(${term})`, 'g');
+            const splits = part.split(regex);
+            return splits.map((s, i) => {
+              if (s === term) {
+                return (
+                  <span key={`${term}-${i}`} onClick={(e) => { e.stopPropagation(); setSelectedTerm({term, ...DICT[term]}); }} className="text-primary font-bold underline decoration-primary/30 cursor-pointer hover:bg-primary/10 rounded px-1 transition-colors">
+                    {s}
+                  </span>
+                );
+              }
+              return s;
+            });
+          });
+        });
+        return parts;
+      };
+
+      // Component: Header
+      const TopHeader = ({ hideLang = false }) => (
+        <header className="px-6 py-6 flex justify-between items-center sticky top-0 bg-bgwarm/90 backdrop-blur-xl z-30 border-b border-slate-200 shadow-sm">
+          <div>
+            <h1 className="text-xl font-black tracking-tight text-slate-900">FORINA</h1>
+            {user && (
+              <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-bold uppercase mt-1 tracking-widest">
+                <Circle size={8} className="fill-secondary text-secondary" />
+                {user.name} • {user.visa}
+              </div>
+            )}
+          </div>
+          <div className="flex gap-2">
+            {!hideLang && (
+              <button onClick={toggleLanguage} className="w-10 h-10 bg-white hover:bg-slate-50 transition-colors rounded-xl flex items-center justify-center text-slate-600 border border-slate-200 shadow-sm relative">
+                <Globe size={18} />
+                <span className="absolute -bottom-4 text-[8px] font-bold uppercase text-slate-500">{lang === 'en' ? 'EN' : 'KR'}</span>
+              </button>
+            )}
+            {user && (
+              <button onClick={() => {localStorage.removeItem('for_in_a_final_user'); window.location.reload()}} className="w-10 h-10 bg-white hover:bg-slate-50 transition-colors rounded-xl flex items-center justify-center text-primary border border-slate-200 shadow-sm" title={tData.resetTooltip}>
+                <User size={18} />
+              </button>
+            )}
+          </div>
+        </header>
+      );
+
+      // Component: StepGuide (Now dynamic for ANY subcategory)
+      const StepGuide = () => {
+        const guideData = DETAIL_GUIDES[selectedSub] || DETAIL_GUIDES['visa_ext'];
+        const steps = guideData.steps;
+
+        return (
+          <div className="space-y-6 animate-[slideInRight_0.4s_ease-out] pb-20 mt-4">
+            <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+              <div className="bg-slate-50 p-2 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => setScreen(activeCategory ? 'subcategory' : 'home')}>
+                <ChevronLeft size={20} className="text-primary" />
+              </div>
+              <h2 className="text-xl font-bold text-slate-900 flex-1">{lang === 'kr' ? guideData.titleKr : guideData.titleEn}</h2>
+              <div 
+                onClick={() => toggleStar(selectedSub)} 
+                className={`p-2 rounded-xl cursor-pointer transition-all ${starredGuides.includes(selectedSub) ? 'bg-warning/10 text-warning' : 'bg-slate-50 text-slate-400 hover:text-warning'}`}
+              >
+                <Star size={24} className={starredGuides.includes(selectedSub) ? "fill-warning" : ""} />
+              </div>
+            </div>
+            
+            <div className="relative flex justify-between mb-8 px-4">
+              {steps.map((_, i) => (
+                <div key={i} className="relative z-10 flex flex-col items-center">
+                  <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold transition-all shadow-sm ${activeStep >= i ? 'bg-primary text-white shadow-primary/30' : 'bg-slate-100 text-slate-400'}`}>
+                    {i + 1}
+                  </div>
+                </div>
+              ))}
+              <div className="absolute top-5 left-0 w-full h-[2px] bg-slate-200 -z-0 px-10">
+                <div className="h-full bg-primary transition-all duration-300" style={{ width: `${(activeStep / (steps.length-1)) * 100}%` }}></div>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-[2.5rem] p-8 border border-slate-100 min-h-[280px] flex flex-col justify-between shadow-lg shadow-slate-200/50 relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-8 opacity-5 text-primary">
+                {getIconComponent(steps[activeStep].icon, 120)}
+              </div>
+              <div className="relative z-10">
+                <div className="text-primary mb-4 bg-primary/10 w-fit p-3 rounded-2xl shadow-sm">{getIconComponent(steps[activeStep].icon, 24)}</div>
+                <h3 className="text-2xl font-bold mb-3 tracking-tight text-slate-900">Step {activeStep + 1}. <br/> {lang === 'kr' ? steps[activeStep].titleKr : steps[activeStep].titleEn}</h3>
+                <p className="text-slate-500 leading-relaxed font-medium whitespace-pre-line">{renderTextWithDict(lang === 'kr' ? steps[activeStep].descKr : steps[activeStep].descEn)}</p>
+              </div>
+              
+              {(steps[activeStep].icon === 'map' && (selectedSub === 'visa_ext' || selectedSub === 'arc' || selectedSub === 'address')) && (
+                <div className="mt-6 p-5 bg-slate-50 rounded-2xl border border-slate-200 relative z-10 overflow-hidden">
+                  <img src="https://images.unsplash.com/photo-1541888086825-780c7e2316e1?auto=format&fit=crop&q=80&w=600" alt="Immigration Office Building" className="w-full h-32 object-cover rounded-xl mb-4 shadow-sm" />
+                  <h4 className="text-[10px] font-bold text-primary mb-2 uppercase tracking-widest flex items-center gap-1.5"><MapPin size={12}/> {tData.officeInfo}</h4>
+                  <p className="text-sm font-bold text-slate-800 mb-1">{tData.jeonjuOffice}</p>
+                  <p className="text-[11px] text-slate-500 font-medium mb-1">09:00 - 18:00 | 063-249-1600</p>
+                  <p className="text-[11px] text-slate-500 font-medium bg-white p-2 rounded-lg border border-slate-100 mt-2">📍 {tData.bringDocs}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-4">
+              <button 
+                disabled={activeStep === 0}
+                onClick={() => setActiveStep(prev => prev - 1)}
+                className="flex-1 bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 py-5 rounded-2xl font-bold disabled:opacity-40 transition-colors text-sm shadow-sm"
+              >
+                {tData.back}
+              </button>
+              <button 
+                onClick={() => {
+                  if(activeStep < steps.length - 1) {
+                    setActiveStep(prev => prev + 1);
+                  } else {
+                    if(selectedSub === 'visa_ext' || selectedSub === 'arc') setScreen('esp');
+                    else setScreen('home');
+                  }
+                }}
+                className="flex-[2] bg-primary hover:bg-blue-600 text-white py-5 rounded-2xl font-bold shadow-lg shadow-primary/20 transition-colors text-sm"
+              >
+                {activeStep === steps.length - 1 ? (['visa_ext', 'arc'].includes(selectedSub) ? tData.startPractice : tData.doneBtn) : tData.next}
+              </button>
+            </div>
+
+            <div className="mt-8">
+              <button 
+                onClick={() => {
+                  setScreen('ai');
+                  setAiInput(`${lang === 'kr' ? guideData.titleKr : guideData.titleEn}에 대해 더 자세히 알려줘!`);
+                }}
+                className="w-full bg-slate-50 border border-primary/20 text-primary py-4 rounded-2xl font-bold shadow-sm flex items-center justify-center gap-2 hover:bg-primary/10 transition-colors text-sm"
+              >
+                <Sparkles size={18} />
+                {tData.askAiBtn}
+              </button>
+            </div>
+          </div>
+        );
+      };
+
+      if (screen === 'splash' || screen === 'profile') {
+        return (
+          <div className="min-h-screen bg-bgwarm text-slate-800 flex flex-col font-sans">
+            <TopHeader hideLang={screen==='splash'} />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 relative overflow-hidden">
+              {screen === 'splash' ? (
+                <div className="text-center animate-[fadeIn_0.7s_ease-out]">
+                  <div className="w-24 h-24 bg-primary/10 rounded-[2.5rem] flex items-center justify-center mx-auto mb-8 shadow-sm">
+                    <ShieldCheck size={48} className="text-primary" />
+                  </div>
+                  <h1 className="text-5xl font-black mb-3 tracking-tighter text-slate-900">FORINA</h1>
+                  <p className="text-slate-500 mb-10 font-medium tracking-wide">Your Administrative Sanctuary</p>
+                  
+                  <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-lg shadow-slate-200/50 max-w-[280px] mx-auto">
+                    <h2 className="text-[15px] font-bold mb-5 text-slate-800">사용자님 환영합니다<br/><span className="text-slate-400 font-medium text-sm mt-1 block">Welcome</span></h2>
+                    <div className="flex flex-col gap-3">
+                      <button onClick={() => { setLang('kr'); localStorage.setItem('for_in_a_lang', 'kr'); setScreen('profile'); }} className="w-full bg-slate-50 hover:bg-primary hover:text-white text-slate-700 py-3.5 rounded-xl font-bold transition-all border border-slate-200 hover:border-primary shadow-sm flex items-center justify-center gap-2">
+                        🇰🇷 한국어로 시작하기
+                      </button>
+                      <button onClick={() => { setLang('en'); localStorage.setItem('for_in_a_lang', 'en'); setScreen('profile'); }} className="w-full bg-slate-50 hover:bg-primary hover:text-white text-slate-700 py-3.5 rounded-xl font-bold transition-all border border-slate-200 hover:border-primary shadow-sm flex items-center justify-center gap-2">
+                        🇺🇸 Start in English
+                      </button>
+
+                      <div className="mt-2 pt-4 border-t border-slate-100 flex flex-col gap-3">
+                        <button disabled className="w-full bg-white text-slate-400 py-3 rounded-xl font-bold border border-slate-200 shadow-sm flex items-center justify-center gap-3 opacity-60 cursor-not-allowed">
+                          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/><path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/><path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/><path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/></svg>
+                          <span className="text-[12px]">Continue with Google</span>
+                        </button>
+                        <p className="text-[10px] text-slate-400 font-medium text-center leading-relaxed">
+                          * 초기 버전은 로컬 저장소를 사용합니다.<br/>(Google 로그인은 추후 지원 예정)
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <div className="w-full max-w-md animate-[slideUp_0.5s_ease-out] z-10 pb-10">
+                  <h2 className="text-3xl font-black mb-2 tracking-tight text-slate-900">{tData.basicInfo}</h2>
+                  <p className="text-slate-500 mb-8 text-sm font-medium">{tData.basicInfoSub}</p>
+                  
+                  <div className="space-y-8">
+                    
+                    {/* Mandatory Fields */}
+                    <div>
+                      <h3 className="text-xs font-black text-primary uppercase tracking-widest flex items-center gap-2 mb-3 ml-1">
+                        <CheckCircle2 size={14}/> {tData.mandatoryFields}
+                      </h3>
+                      <div className="space-y-4 bg-white p-6 rounded-[2rem] border border-primary/20 shadow-sm">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.nameL}</label>
+                          <input type="text" placeholder={tData.nameP} className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.name} onChange={e=>setTempUser({...tempUser, name:e.target.value})} />
+                        </div>
+                        <div className="space-y-1.5 relative">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.natL}</label>
+                          
+                          {/* Custom Dropdown Trigger Button */}
+                          <div 
+                            onClick={() => setIsOpenCountry(!isOpenCountry)}
+                            className="w-full bg-slate-50 border border-slate-100 focus-within:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner flex items-center justify-between cursor-pointer"
+                          >
+                            <span className="flex items-center gap-2">
+                              {getSelectedCountry() ? (
+                                <>
+                                  <span className="text-lg">{getSelectedCountry().emoji}</span>
+                                  <span className="font-medium text-slate-800">{lang === 'kr' ? getSelectedCountry().kr : getSelectedCountry().en}</span>
+                                </>
+                              ) : tempUser.nationality ? (
+                                <>
+                                  <span className="text-lg">🌐</span>
+                                  <span className="font-medium text-slate-800">{tempUser.nationality}</span>
+                                </>
+                              ) : (
+                                <span className="text-slate-400 font-medium">{tData.natP}</span>
+                              )}
+                            </span>
+                            <ChevronDown size={16} className={`text-slate-400 transition-transform ${isOpenCountry ? 'rotate-180' : ''}`} />
+                          </div>
+
+                          {/* Dropdown Menu */}
+                          {isOpenCountry && (
+                            <div className="absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl z-50 animate-[fadeIn_0.2s_ease-out] flex flex-col max-h-64 overflow-hidden">
+                              {/* Search Bar inside Dropdown */}
+                              <div className="p-2 border-b border-slate-100 bg-slate-50/50 sticky top-0 flex items-center gap-2">
+                                <input
+                                  type="text"
+                                  placeholder={lang === 'kr' ? "국가 검색..." : "Search country..."}
+                                  className="w-full bg-white border border-slate-200 px-3 py-2 rounded-xl text-xs outline-none focus:border-primary transition-colors text-slate-700 shadow-sm"
+                                  value={countrySearch}
+                                  onChange={e => setCountrySearch(e.target.value)}
+                                  onClick={e => e.stopPropagation()} // Prevent closing dropdown
+                                />
+                                {countrySearch && (
+                                  <button 
+                                    onClick={(e) => { e.stopPropagation(); setCountrySearch(''); }}
+                                    className="text-slate-400 hover:text-slate-600 p-1"
+                                  >
+                                    <X size={12} />
+                                  </button>
+                                )}
+                              </div>
+
+                              {/* Country List */}
+                              <div className="overflow-y-auto flex-1 py-1 no-scrollbar max-h-48">
+                                {COUNTRIES.filter(c => 
+                                  c.kr.toLowerCase().includes(countrySearch.toLowerCase()) || 
+                                  c.en.toLowerCase().includes(countrySearch.toLowerCase())
+                                ).map(country => (
+                                  <div
+                                    key={country.code}
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setTempUser({
+                                        ...tempUser,
+                                        nationality: `${country.emoji} ${lang === 'kr' ? country.kr : country.en}`
+                                      });
+                                      setIsOpenCountry(false);
+                                      setCountrySearch('');
+                                      setIsCustomCountry(false);
+                                    }}
+                                    className={`px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between transition-colors ${getSelectedCountry()?.code === country.code ? 'bg-primary/10 text-primary font-bold' : 'text-slate-700'}`}
+                                  >
+                                    <span className="flex items-center gap-2.5">
+                                      <span className="text-lg">{country.emoji}</span>
+                                      <span className="text-sm">{lang === 'kr' ? country.kr : country.en}</span>
+                                    </span>
+                                    {getSelectedCountry()?.code === country.code && <CheckCircle2 size={14} className="text-primary" />}
+                                  </div>
+                                ))}
+
+                                {/* Fallback Option */}
+                                <div
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setTempUser({ ...tempUser, nationality: tempUser.nationality && !getSelectedCountry() ? tempUser.nationality : '' });
+                                    setIsCustomCountry(true);
+                                    setIsOpenCountry(false);
+                                    setCountrySearch('');
+                                  }}
+                                  className={`px-4 py-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between border-t border-slate-100 transition-colors ${isCustomCountry || (tempUser.nationality && !getSelectedCountry()) ? 'bg-primary/10 text-primary font-bold' : 'text-slate-500 font-medium'}`}
+                                >
+                                  <span className="flex items-center gap-2.5">
+                                    <span className="text-lg">🌐</span>
+                                    <span className="text-sm">{lang === 'kr' ? '기타 / 직접 입력' : 'Other / Custom Input'}</span>
+                                  </span>
+                                  {(isCustomCountry || (tempUser.nationality && !getSelectedCountry())) && <CheckCircle2 size={14} className="text-primary" />}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Custom TextInput if 'Other' is selected or active */}
+                          {(isCustomCountry || (tempUser.nationality && !getSelectedCountry())) && (
+                            <div className="mt-2 animate-[slideUp_0.2s_ease-out]">
+                              <input
+                                type="text"
+                                placeholder={lang === 'kr' ? "국가명을 직접 입력하세요" : "Enter your nationality manually"}
+                                className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner"
+                                value={tempUser.nationality}
+                                onChange={e => setTempUser({ ...tempUser, nationality: e.target.value })}
+                              />
+                            </div>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.visaL}</label>
+                            <select className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.visa} onChange={e=>setTempUser({...tempUser, visa:e.target.value})}>
+                              {VISA_GROUPS.map((group, gIdx) => (
+                                <optgroup key={gIdx} label={lang === 'kr' ? group.groupKr : group.groupEn}>
+                                  {group.options.map(v => (
+                                    <option key={v.id} value={v.id}>{lang === 'kr' ? v.kr : v.en}</option>
+                                  ))}
+                                </optgroup>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="space-y-1.5">
+                            <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.statusL}</label>
+                            <select className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.statusIdx} onChange={e=>setTempUser({...tempUser, statusIdx: parseInt(e.target.value)})}>
+                              {tData.statusOptions.map((v, i) => <option key={i} value={i}>{v}</option>)}
+                            </select>
+                          </div>
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.univL}</label>
+                          <input type="text" placeholder={tData.univP} className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.school} onChange={e=>setTempUser({...tempUser, school:e.target.value})} />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Optional Fields */}
+                    <div>
+                      <h3 className="text-xs font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-3 ml-1">
+                        <Plus size={14}/> {tData.optionalFields}
+                      </h3>
+                      <div className="space-y-4 bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm">
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.stayStatusL}</label>
+                          <input type="text" placeholder={tData.stayStatusP} className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.stayStatus} onChange={e=>setTempUser({...tempUser, stayStatus:e.target.value})} />
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.housingL}</label>
+                          <select className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-sm text-slate-800 shadow-inner" value={tempUser.housingIdx} onChange={e=>setTempUser({...tempUser, housingIdx: parseInt(e.target.value)})}>
+                            {tData.housingOptions.map((v, i) => <option key={i} value={i}>{v}</option>)}
+                          </select>
+                        </div>
+                        <div className="space-y-1.5">
+                          <label className="text-[10px] font-bold text-slate-500 uppercase ml-2">{tData.taskL}</label>
+                          <select className="w-full bg-slate-50 border border-slate-100 focus:border-primary p-3.5 rounded-2xl outline-none transition-colors text-primary font-bold text-sm shadow-inner" value={tempUser.goalIdx} onChange={e=>setTempUser({...tempUser, goalIdx: parseInt(e.target.value)})}>
+                            {tData.taskOptions.map((v, i) => <option key={i} value={i}>{v}</option>)}
+                          </select>
+                        </div>
+                        
+                        <div className="pt-4 border-t border-slate-100">
+                          <label className="text-[10px] font-bold text-primary uppercase ml-2 flex items-center gap-1.5 mb-3"><Clock size={12}/> {tData.addDeadline}</label>
+                          <div className="space-y-3">
+                            {(tempUser.deadlines || []).map((d) => {
+                              const isStandard = ['visa', 'insurance', 'tuition', 'housing'].includes(d.id);
+                              return (
+                                <div key={d.id} className="flex items-center gap-2 bg-slate-50/50 p-2 rounded-2xl border border-slate-100/80 hover:border-primary/20 transition-all">
+                                  {isStandard ? (
+                                    <span className="text-xs font-bold text-slate-700 pl-2 flex-1 truncate">
+                                      {tData.deadlineNames[d.id]}
+                                    </span>
+                                  ) : (
+                                    <input 
+                                      type="text" 
+                                      placeholder={lang === 'kr' ? "일정 이름" : "Schedule Name"}
+                                      className="flex-1 bg-white border border-slate-200 focus:border-primary px-3 py-1.5 rounded-xl outline-none transition-colors text-xs font-bold text-slate-800 shadow-sm"
+                                      value={d.name || ''}
+                                      onChange={e => {
+                                        const newDeadlines = tempUser.deadlines.map(item => item.id === d.id ? { ...item, name: e.target.value } : item);
+                                        setTempUser({...tempUser, deadlines: newDeadlines});
+                                      }}
+                                    />
+                                  )}
+                                  <input 
+                                    type="date" 
+                                    className="w-32 bg-white border border-slate-200 focus:border-primary px-2.5 py-1.5 rounded-xl outline-none transition-colors text-xs text-slate-800 shadow-sm text-center" 
+                                    value={d.date || ''} 
+                                    onChange={e => {
+                                      const newDeadlines = tempUser.deadlines.map(item => item.id === d.id ? { ...item, date: e.target.value } : item);
+                                      setTempUser({...tempUser, deadlines: newDeadlines});
+                                    }} 
+                                  />
+                                  <button 
+                                    type="button"
+                                    onClick={() => {
+                                      const newDeadlines = tempUser.deadlines.filter(item => item.id !== d.id);
+                                      setTempUser({...tempUser, deadlines: newDeadlines});
+                                    }}
+                                    className="text-slate-400 hover:text-red-500 hover:bg-red-50 p-2 rounded-xl transition-all"
+                                    title={lang === 'kr' ? "삭제" : "Delete"}
+                                  >
+                                    <Trash size={14} />
+                                  </button>
+                                </div>
+                              );
+                            })}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                const newDeadlines = [...(tempUser.deadlines || [])];
+                                newDeadlines.push({ id: 'custom_' + Date.now(), name: '', date: '' });
+                                setTempUser({...tempUser, deadlines: newDeadlines});
+                              }}
+                              className="w-full py-3.5 border-2 border-dashed border-slate-200 hover:border-primary/40 hover:bg-primary/5 hover:text-primary transition-all rounded-2xl text-slate-400 text-xs font-bold flex items-center justify-center gap-1.5 mt-2"
+                            >
+                              <Plus size={14} /> {lang === 'kr' ? '새 디데이 추가' : 'Add Custom D-Day'}
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <button onClick={handleSaveProfile} className="w-full bg-primary hover:bg-blue-600 text-white py-5 rounded-2xl font-bold shadow-lg shadow-primary/30 transition-all text-sm mt-4 tracking-wide">
+                      {user ? (lang === 'kr' ? '저장하기' : 'Save Changes') : tData.startBtn}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
+      const dialogue = getEspDialogue(lang);
+
+      return (
+        <div className="min-h-screen bg-bgwarm text-slate-800 flex flex-col font-sans max-w-md mx-auto relative overflow-hidden shadow-2xl bg-white">
+          
+          <TopHeader />
+
+          {/* Wrapper for main content depending on screen type */}
+          <main className={`flex-1 overflow-y-auto px-6 pt-4 bg-bgwarm ${screen === 'ai' ? 'pb-24' : 'pb-32'}`}>
+            
+            {screen === 'home' && (
+              <div className="space-y-8 animate-[fadeIn_0.5s_ease-out]">
+                
+                {/* AI Search Bar at Top of Home */}
+                <div 
+                  onClick={() => setScreen('ai')}
+                  className="bg-white p-4 rounded-2xl shadow-md shadow-slate-200/50 border border-primary/20 flex items-center gap-3 cursor-pointer hover:border-primary transition-all group mt-2"
+                >
+                  <div className="bg-primary/10 p-2 rounded-xl text-primary group-hover:scale-110 transition-transform">
+                    <Sparkles size={18} />
+                  </div>
+                  <span className="text-sm text-slate-400 font-medium flex-1">{tData.aiPlaceholderTop}</span>
+                  <div className="bg-slate-50 p-2 rounded-xl text-slate-400">
+                    <Send size={14} />
+                  </div>
+                </div>
+
+                {/* Multiple D-Day Cards */}
+                <div className="flex gap-4 overflow-x-auto pb-4 -mx-6 px-6 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                  {(user?.deadlines || []).filter(d => d.date).sort((a,b) => calculateDDayVal(a.date) - calculateDDayVal(b.date)).map((d, i) => {
+                    const daysLeft = calculateDDayVal(d.date);
+                    
+                    let importance = 'general';
+                    let gradient = 'from-primary to-blue-400';
+                    let alertColor = 'text-blue-500';
+                    
+                    if (daysLeft !== null) {
+                      if (daysLeft < 0) {
+                        importance = 'expired';
+                        gradient = 'from-deepred to-red-700';
+                        alertColor = 'text-red-600';
+                      } else if (daysLeft === 0) {
+                        importance = 'urgent';
+                        gradient = 'from-coral to-[#D94C4C]';
+                        alertColor = 'text-coral';
+                      } else if (daysLeft <= 3) {
+                        importance = 'warning';
+                        gradient = 'from-warning to-orangecoral';
+                        alertColor = 'text-orangecoral';
+                      } else if (daysLeft <= 7 || d.id === 'visa') {
+                        importance = 'upcoming';
+                        gradient = 'from-secondary to-primary';
+                        alertColor = 'text-primary';
+                      }
+                    }
+
+                    return (
+                      <div key={d.id} className={`bg-gradient-to-br ${gradient} p-5 rounded-[1.5rem] text-white relative overflow-hidden shadow-md shadow-slate-200/50 min-w-[260px] shrink-0 flex flex-col justify-between`}>
+                        <div className="relative z-10">
+                          <div className="flex justify-between items-start mb-2">
+                            <div className="flex items-center gap-1.5 font-bold uppercase text-[10px] opacity-90 tracking-widest bg-white/20 w-fit px-2.5 py-1 rounded-lg">
+                              <Clock size={12} /> {tData.deadlineNames[d.id] || d.name || d.id}
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                              <button className="bg-white/20 p-1.5 rounded-lg hover:bg-white/40 transition-colors" title={lang === 'kr' ? '캘린더 연동' : 'Add to Calendar'} onClick={() => alert(lang === 'kr' ? '기본 캘린더 앱에 연동되었습니다.' : 'Added to default calendar.')}>
+                                <CalendarPlus size={14} />
+                              </button>
+                              <button className="bg-white/20 p-1.5 rounded-lg hover:bg-red-500 hover:text-white transition-colors" title={lang === 'kr' ? '삭제' : 'Delete'} onClick={() => handleDeleteDDay(d.id)}>
+                                <Trash size={14} />
+                              </button>
+                            </div>
+                          </div>
+                          
+                          <div className="flex items-baseline gap-2 mb-2 drop-shadow-sm">
+                            <span className="text-3xl font-black tracking-tighter">
+                              {daysLeft === 0 ? 'D-Day' : daysLeft < 0 ? `D+${Math.abs(daysLeft)}` : `D-${daysLeft}`}
+                            </span>
+                            {daysLeft !== 0 && (
+                              <span className="text-sm font-bold opacity-90">
+                                {daysLeft < 0 ? (lang === 'kr' ? '일 지남' : 'days passed') : tData.daysLeft}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="bg-white p-2.5 rounded-xl flex items-center gap-2 shadow-sm text-slate-800 w-full overflow-hidden mb-3">
+                            <AlertCircle size={14} className={alertColor} shrink-0 />
+                            <span className="text-[10px] font-bold truncate">{getDDayMessage(daysLeft, d.id, lang)}</span>
+                          </div>
+
+                          {getDDayChecklistItems(d.id, lang).length > 0 && (
+                            <div className="space-y-1">
+                              <div className="flex justify-between items-center ml-1 mb-1.5 cursor-pointer select-none" onClick={() => toggleDDayExpand(d.id)}>
+                                <p className="text-[9px] font-bold opacity-80">{lang === 'kr' ? '진행 상황 (Checklist)' : 'Progress Checklist'}</p>
+                                <div className="bg-white/20 px-2 py-0.5 rounded text-[8px] font-bold uppercase flex items-center gap-1 hover:bg-white/30 transition-colors">
+                                  {expandedDDays[d.id] ? (lang === 'kr' ? '접기' : 'Hide') : (lang === 'kr' ? '펼쳐보기' : 'View')}
+                                  {expandedDDays[d.id] ? <ChevronUp size={10} /> : <ChevronDown size={10} />}
+                                </div>
+                              </div>
+                              {expandedDDays[d.id] && getDDayChecklistItems(d.id, lang).map((item, idx) => (
+                                <div key={idx} onClick={() => toggleDDayCheck(d.id, idx)} className={`flex items-center gap-1.5 text-[10px] font-bold bg-black/10 hover:bg-black/20 cursor-pointer p-1.5 rounded-lg transition-all duration-300 ${item.done ? 'bg-black/5' : ''}`}>
+                                  <div className={`transition-transform duration-300 ${item.done ? 'scale-110' : ''}`}>
+                                    <CheckCircle2 size={12} className={item.done ? "text-white" : "text-white/30"} />
+                                  </div>
+                                  <span className={`transition-all duration-300 ${item.done ? "line-through opacity-50" : ""}`}>{item.text}</span>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <div className="absolute -left-10 -top-10 w-40 h-40 bg-white opacity-20 rounded-full blur-2xl pointer-events-none"></div>
+                        <div className="absolute -right-10 -bottom-10 w-48 h-48 bg-white opacity-10 rounded-full blur-3xl pointer-events-none"></div>
+                        <Star size={80} className="absolute -right-4 -bottom-4 text-white opacity-10 rotate-45 pointer-events-none" />
+                      </div>
+                    );
+                  })}
+                  {(user?.deadlines || []).filter(d => d.date).length === 0 && (
+                     <div className="bg-gradient-to-br from-slate-300 to-slate-400 p-5 rounded-[1.5rem] text-white relative overflow-hidden shadow-sm min-w-[260px] flex flex-col items-center justify-center text-center shrink-0">
+                       <Clock size={28} className="mb-2 opacity-50" />
+                       <span className="text-xs font-bold opacity-90">설정된 마감기한이 없습니다.</span>
+                       <span className="text-[10px] opacity-75 mt-1">프로필에서 알림을 추가하세요.</span>
+                     </div>
+                  )}
+                </div>
+
+                {/* Map Section replacing Quick Actions */}
+                <div className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm flex flex-col gap-3 group hover:border-primary/30 transition-all">
+                  <div className="flex items-center justify-between px-2">
+                    <div>
+                      <h3 className="font-bold text-sm tracking-tight text-slate-900 flex items-center gap-2">
+                        <MapPin size={18} className="text-primary"/> {tData.findOffice}
+                      </h3>
+                      <p className="text-[10px] text-slate-500 mt-1">{tData.findOfficeSub}</p>
+                    </div>
+                    <button onClick={() => alert(lang==='kr' ? '현재 위치를 기반으로 사무소를 찾습니다.' : 'Finding offices based on your current location.')} className="bg-primary/10 text-primary p-2 px-3 rounded-xl text-[10px] font-bold hover:bg-primary/20 transition-colors shadow-sm">
+                      {lang==='kr' ? '내 위치' : 'Near Me'}
+                    </button>
+                  </div>
+                  <div className="w-full h-44 rounded-[1.5rem] overflow-hidden border border-slate-200 mt-2 relative">
+                    <iframe 
+                      width="100%" 
+                      height="100%" 
+                      frameBorder="0" 
+                      scrolling="no" 
+                      marginHeight="0" 
+                      marginWidth="0" 
+                      src="https://maps.google.com/maps?q=전주출입국외국인사무소&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                      className="absolute inset-0"
+                    ></iframe>
+                  </div>
+                </div>
+
+                {/* Official Links Banner */}
+                <div 
+                  onClick={() => setScreen('links')}
+                  className="mt-4 mb-6 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-[2rem] p-5 shadow-lg flex items-center justify-between cursor-pointer hover:shadow-xl transition-all relative overflow-hidden group"
+                >
+                  <div className="absolute top-0 right-0 p-4 opacity-10 transform translate-x-4 -translate-y-4 group-hover:scale-110 transition-transform">
+                    <Globe size={100} />
+                  </div>
+                  <div className="relative z-10 text-white">
+                    <div className="flex items-center gap-2 mb-1 opacity-90">
+                      <ShieldCheck size={16} />
+                      <span className="text-[10px] font-bold uppercase tracking-widest">{lang === 'kr' ? '안전하고 정확한' : 'Safe & Official'}</span>
+                    </div>
+                    <h3 className="text-xl font-black mb-1">{tData.linksTitle}</h3>
+                    <p className="text-xs opacity-90 font-medium">{tData.linksSub}</p>
+                  </div>
+                  <div className="relative z-10 bg-white/20 p-3 rounded-2xl backdrop-blur-sm group-hover:bg-white/30 transition-colors">
+                    <ChevronRight size={24} className="text-white" />
+                  </div>
+                </div>
+
+                {/* Category Guides */}
+                <div className="pt-2">
+                  <div className="flex justify-between items-end mb-4 px-1">
+                    <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                      <GridIcon size={16} className="text-primary" /> {tData.categoryTitle}
+                    </h3>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {CATEGORIES.map(cat => (
+                      <div 
+                        key={cat.id} 
+                        onClick={() => {
+                          setActiveCategory(cat.id);
+                          setScreen('subcategory');
+                        }}
+                        className="bg-white p-4 rounded-[1.5rem] border border-slate-100 flex flex-col items-start gap-3 cursor-pointer hover:border-primary/30 transition-all shadow-sm group"
+                      >
+                        <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                          {cat.icon}
+                        </div>
+                        <span className="text-[12px] font-bold text-slate-800 tracking-tight">
+                          {lang === 'kr' ? cat.kr : cat.en}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+
+
+                {/* Recommended Guides */}
+                <div className="pt-2 pb-6">
+                  <div className="flex justify-between items-end mb-4 px-1">
+                    <div>
+                      <h3 className="text-xs font-black text-slate-500 uppercase tracking-widest flex items-center gap-2">
+                        <Star size={16} className="text-warning fill-warning" /> {tData.recommendedTitle}
+                      </h3>
+                      <p className="text-[10px] text-slate-400 mt-1">{tData.recommendedSub}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-4 overflow-x-auto pb-4 snap-x snap-mandatory -mx-6 px-6 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                    {[
+                      { id: 'insurance', emoji: '🏥', titleKr: '건강보험 (의무)', titleEn: 'Health Insurance', descKr: '가입 방법 및 혜택', descEn: 'Mandatory & Benefits' },
+                      { id: 'work', emoji: '💼', titleKr: '아르바이트 허가', titleEn: 'Part-time Work', descKr: '근무 전 사전 허가 필수', descEn: 'Permit Required' },
+                      { id: 'intl', emoji: '🎓', titleKr: '국제교류처', titleEn: 'Intl. Office', descKr: '학사 및 생활 지원', descEn: 'Academic & Visa' }
+                    ].map(rec => (
+                      <div 
+                        key={rec.id}
+                        onClick={() => {
+                          setSelectedSub(rec.id);
+                          setActiveStep(0);
+                          setScreen('guide');
+                        }}
+                        className="min-w-[160px] bg-gradient-to-b from-white to-slate-50 p-5 rounded-[1.5rem] border border-slate-100 shadow-sm shrink-0 snap-center cursor-pointer hover:border-primary/30 transition-all flex flex-col items-center text-center"
+                      >
+                        <div className="text-4xl mb-3 drop-shadow-sm">{rec.emoji}</div>
+                        <h4 className="font-bold text-sm text-slate-800 tracking-tight mb-1">{lang === 'kr' ? rec.titleKr : rec.titleEn}</h4>
+                        <p className="text-[10px] text-slate-500">{lang === 'kr' ? rec.descKr : rec.descEn}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <style>{`
+                    .no-scrollbar::-webkit-scrollbar { display: none; }
+                  `}</style>
+                </div>
+              </div>
+            )}
+
+            {/* Subcategory List Screen */}
+            {screen === 'subcategory' && activeCategory && (
+              <div className="animate-[slideInRight_0.4s_ease-out] space-y-6 pb-10 mt-4">
+                <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+                  <div className="bg-slate-50 p-2 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => setScreen('home')}>
+                    <ChevronLeft size={20} className="text-primary" />
+                  </div>
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {lang === 'kr' ? CATEGORIES.find(c => c.id === activeCategory).kr : CATEGORIES.find(c => c.id === activeCategory).en}
+                  </h2>
+                </div>
+
+                <div className="space-y-3">
+                  {SUBCATEGORIES[activeCategory].map(sub => (
+                    <div 
+                      key={sub.id} 
+                      onClick={() => {
+                        setSelectedSub(sub.id);
+                        setActiveStep(0);
+                        setScreen('guide'); // Now correctly goes directly to StepGuide
+                      }}
+                      className="bg-white p-5 rounded-2xl flex justify-between items-center group cursor-pointer hover:border-primary/30 transition-colors border border-slate-100 shadow-sm"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                          {sub.icon}
+                        </div>
+                        <span className="text-sm font-bold text-slate-800 tracking-tight">
+                          {lang === 'kr' ? sub.kr : sub.en}
+                        </span>
+                      </div>
+                      <div className="bg-slate-50 p-2.5 rounded-xl text-slate-400 group-hover:text-primary transition-all">
+                        <ChevronRight size={16} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* AI Assistant Chat Screen */}
+            {screen === 'ai' && (
+              <div className="animate-[fadeIn_0.3s_ease-out] flex flex-col min-h-[calc(100vh-180px)] mt-4">
+                <div className="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between mb-6 shrink-0 sticky top-0 z-10">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center text-primary">
+                      <Sparkles size={20} />
+                    </div>
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900">{tData.aiTitle}</h2>
+                      <p className="text-[10px] text-slate-500 font-medium">{tData.aiSubtitle}</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    {aiTab === 'chat' && (
+                      <button 
+                        onClick={() => {
+                          if(confirm(lang === 'kr' ? "현재 대화 내용을 모두 삭제하시겠습니까?" : "Delete current chat history?")) {
+                            if (activeSessionId) {
+                              const idToDelete = activeSessionId;
+                              setAiConversations(prev => prev.filter(s => String(s.id) !== String(idToDelete)));
+                              setActiveSessionId(null);
+                            }
+                            setAiMessages([{ 
+                              role: 'ai', 
+                              textKr: "안녕하세요! 저는 AI 행정 도우미입니다. 비자, 학교생활, 보험 등 궁금한 점을 자연스럽게 물어보세요! (예: '비자 연장할 때 무슨 서류가 필요해?')", 
+                              textEn: "Hello! I'm your AI Admin Assistant. Ask me anything about visas, campus life, or insurance! (e.g., 'What documents do I need for a visa extension?')" 
+                            }]);
+                          }
+                        }} 
+                        className="p-2 bg-slate-50 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-colors shadow-sm"
+                        title={lang === 'kr' ? '대화 삭제' : 'Delete Chat'}
+                      >
+                        <Trash size={16} />
+                      </button>
+                    )}
+                    <button 
+                      onClick={() => {
+                        setActiveSessionId(null);
+                        setAiMessages([{ 
+                          role: 'ai', 
+                          textKr: "안녕하세요! 저는 AI 행정 도우미입니다. 비자, 학교생활, 보험 등 궁금한 점을 자연스럽게 물어보세요! (예: '비자 연장할 때 무슨 서류가 필요해?')", 
+                          textEn: "Hello! I'm your AI Admin Assistant. Ask me anything about visas, campus life, or insurance! (e.g., 'What documents do I need for a visa extension?')" 
+                        }]);
+                        setAiTab('chat');
+                      }} 
+                      className="p-2 bg-primary/10 text-primary hover:bg-primary hover:text-white rounded-xl transition-colors shadow-sm flex items-center gap-1 px-3"
+                    >
+                      <Plus size={14} />
+                      <span className="text-[10px] font-bold">{lang === 'kr' ? '새 채팅' : 'New Chat'}</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* AI Screen Tabs */}
+                <div className="flex bg-slate-100/80 p-1 rounded-xl mb-6 gap-1 shrink-0 border border-slate-200/50">
+                  <button 
+                    onClick={() => setAiTab('chat')} 
+                    className={`flex-1 py-2.5 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                      aiTab === 'chat' 
+                      ? 'bg-white text-primary shadow-sm' 
+                      : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    <MessageSquare size={14} />
+                    <span>{lang === 'kr' ? 'AI 상담' : 'AI Consultation'}</span>
+                  </button>
+                  <button 
+                    onClick={() => setAiTab('archive')} 
+                    className={`flex-1 py-2.5 text-xs font-black rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                      aiTab === 'archive' 
+                      ? 'bg-white text-primary shadow-sm' 
+                      : 'text-slate-500 hover:text-slate-800'
+                    }`}
+                  >
+                    <Archive size={14} />
+                    <span>{lang === 'kr' ? '대화 보관함' : 'Chat Archive'}</span>
+                  </button>
+                </div>
+
+                {aiTab === 'chat' && (
+                  <div className="flex-1 space-y-5 pb-6">
+                    {aiMessages.map((msg, i) => (
+                      <div key={i} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                        <div className={`max-w-[85%] p-4 rounded-[1.5rem] text-[13px] leading-relaxed shadow-sm whitespace-pre-wrap ${
+                          msg.role === 'user' 
+                          ? 'bg-primary text-white rounded-tr-sm' 
+                          : 'bg-white border border-slate-100 text-slate-800 rounded-tl-sm'
+                        }`}>
+                          {lang === 'kr' ? msg.textKr : msg.textEn}
+                        </div>
+                      </div>
+                    ))}
+                    {isAiTyping && (
+                      <div className="flex justify-start">
+                        <div className="bg-white border border-slate-100 text-slate-400 p-4 rounded-[1.5rem] rounded-tl-sm text-xs italic shadow-sm">
+                          {tData.aiTyping}
+                        </div>
+                      </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                )}
+
+                {aiTab === 'archive' && (
+                  <div className="flex-1 space-y-4 pb-6">
+                    {aiConversations.length > 0 ? (
+                      aiConversations.map((conv) => (
+                        <div 
+                          key={conv.id} 
+                          onClick={() => {
+                            setActiveSessionId(conv.id);
+                            setAiMessages(conv.messages);
+                            setAiTab('chat');
+                          }}
+                          className="bg-white p-4.5 rounded-[1.5rem] border border-slate-100 hover:border-primary/20 hover:bg-slate-50/50 cursor-pointer transition-all duration-300 shadow-sm flex items-center justify-between group"
+                        >
+                          <div className="flex items-center gap-3.5 flex-1 min-w-0">
+                            <div className="w-10 h-10 bg-slate-50 text-slate-400 group-hover:bg-primary/10 group-hover:text-primary rounded-xl flex items-center justify-center transition-colors shrink-0">
+                              <MessageSquare size={18} />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <h3 className="text-xs font-black text-slate-800 truncate mb-1">{conv.title}</h3>
+                              <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider">{conv.timestamp}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleRenameSession(conv.id, conv.title);
+                              }}
+                              className="p-2 bg-slate-50 text-slate-400 hover:text-primary hover:bg-blue-50 rounded-xl transition-all shadow-sm opacity-80 group-hover:opacity-100"
+                              title={lang === 'kr' ? '제목 수정' : 'Rename Title'}
+                            >
+                              <Edit size={14} />
+                            </button>
+                            <button 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if(confirm(lang === 'kr' ? "해당 대화 기록을 보관함에서 삭제하시겠습니까?" : "Delete this conversation from the archive?")) {
+                                  setAiConversations(prev => prev.filter(s => String(s.id) !== String(conv.id)));
+                                  if (String(activeSessionId) === String(conv.id)) {
+                                    setActiveSessionId(null);
+                                    setAiMessages([{ 
+                                      role: 'ai', 
+                                      textKr: "안녕하세요! 저는 AI 행정 도우미입니다. 비자, 학교생활, 보험 등 궁금한 점을 자연스럽게 물어보세요! (예: '비자 연장할 때 무슨 서류가 필요해?')", 
+                                      textEn: "Hello! I'm your AI Admin Assistant. Ask me anything about visas, campus life, or insurance! (e.g., 'What documents do I need for a visa extension?')" 
+                                    }]);
+                                  }
+                                }
+                              }}
+                              className="p-2 bg-slate-50 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all shadow-sm opacity-80 group-hover:opacity-100"
+                              title={lang === 'kr' ? '대화 삭제' : 'Delete Session'}
+                            >
+                              <Trash size={14} />
+                            </button>
+                            <div className="bg-slate-50 p-2 rounded-xl text-slate-400 group-hover:text-primary transition-all">
+                              <ChevronRight size={14} />
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    ) : (
+                      <div className="flex flex-col items-center justify-center py-16 px-6 text-center bg-white rounded-[2rem] border border-slate-100 shadow-sm animate-[fadeIn_0.4s_ease-out]">
+                        <div className="w-14 h-14 bg-slate-50 text-slate-300 rounded-2xl flex items-center justify-center mb-4">
+                          <Archive size={28} />
+                        </div>
+                        <h3 className="text-sm font-bold text-slate-800 mb-1">{lang === 'kr' ? '보관된 대화가 없습니다' : 'No saved conversations'}</h3>
+                        <p className="text-[11px] text-slate-400 font-medium max-w-[200px] leading-relaxed">
+                          {lang === 'kr' ? 'AI와 대화를 나누면 이곳에 자동으로 보존됩니다.' : 'Conversations with AI will be automatically archived here.'}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* The Unified Step Guide Screen */}
+            {screen === 'guide' && <StepGuide />}
+
+
+
+            {screen === 'calendar' && (
+              <div className="animate-[fadeIn_0.3s_ease-out] space-y-6 mt-4 pb-10">
+                <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+                  <div className="bg-primary/10 p-2 rounded-xl text-primary">
+                    <CalendarPlus size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">{lang === 'kr' ? '내 일정표' : 'My Calendar'}</h2>
+                    <p className="text-[10px] text-slate-500 font-medium">{lang === 'kr' ? '중요한 행정 일정을 한눈에 확인하세요' : 'View your important schedules at a glance'}</p>
+                  </div>
+                </div>
+
+                <div className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm">
+                  <div className="flex justify-between items-center mb-6 px-2">
+                    <h3 className="font-black text-lg text-slate-900">{currentMonth.getFullYear()}년 {currentMonth.getMonth() + 1}월</h3>
+                    <div className="flex gap-2">
+                      <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1))} className="p-2 bg-slate-50 hover:bg-primary/10 hover:text-primary rounded-xl transition-colors"><ChevronLeft size={16}/></button>
+                      <button onClick={() => setCurrentMonth(new Date())} className="px-3 py-1 bg-slate-50 hover:bg-primary/10 hover:text-primary text-xs font-bold rounded-xl transition-colors">{lang === 'kr' ? '오늘' : 'Today'}</button>
+                      <button onClick={() => setCurrentMonth(new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1))} className="p-2 bg-slate-50 hover:bg-primary/10 hover:text-primary rounded-xl transition-colors"><ChevronRight size={16}/></button>
+                    </div>
+                  </div>
+                  
+                  {/* Calendar Grid */}
+                  <div className="grid grid-cols-7 gap-2 mb-2">
+                    {['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d, i) => (
+                      <div key={d} className={`text-center text-[10px] font-bold ${i===0 ? 'text-red-500' : i===6 ? 'text-blue-500' : 'text-slate-400'}`}>{d}</div>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-7 gap-2">
+                    {(() => {
+                      const year = currentMonth.getFullYear();
+                      const month = currentMonth.getMonth();
+                      const firstDay = new Date(year, month, 1).getDay();
+                      const daysInMonth = new Date(year, month + 1, 0).getDate();
+                      
+                      const days = [];
+                      for(let i=0; i<firstDay; i++) days.push(<div key={`empty-${i}`} className="h-12"></div>);
+                      
+                      for(let d=1; d<=daysInMonth; d++) {
+                        const dateStr = `${year}-${String(month+1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                        
+                        // Parse local date strictly to avoid timezone issues
+                        const todayObj = new Date();
+                        const todayStr = `${todayObj.getFullYear()}-${String(todayObj.getMonth()+1).padStart(2, '0')}-${String(todayObj.getDate()).padStart(2, '0')}`;
+                        const isToday = dateStr === todayStr;
+                        
+                        // Check if any deadline falls on this day
+                        const deadlinesOnDay = (user?.deadlines || []).filter(dl => dl.date === dateStr);
+                        
+                        days.push(
+                          <div key={d} className={`h-12 rounded-xl flex flex-col items-center justify-center relative transition-all ${isToday ? 'bg-primary text-white font-bold shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-primary/10 cursor-pointer'}`}>
+                            <span className="text-xs">{d}</span>
+                            {deadlinesOnDay.length > 0 && (
+                              <div className="absolute bottom-1.5 flex gap-1">
+                                {deadlinesOnDay.map((dl, idx) => (
+                                  <div key={idx} className="w-1.5 h-1.5 rounded-full bg-warning"></div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      }
+                      return days;
+                    })()}
+                  </div>
+                </div>
+
+                <div className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm mt-6">
+                  <h3 className="font-bold text-sm mb-4 text-slate-800 flex items-center gap-2"><Clock size={16} className="text-primary"/> {lang === 'kr' ? '이번 달 예정된 일정' : 'Upcoming this month'}</h3>
+                  <div className="space-y-3">
+                    {(() => {
+                      const thisMonthDeadlines = (user?.deadlines || []).filter(d => {
+                        if(!d.date) return false;
+                        const dlDate = new Date(d.date);
+                        return dlDate.getFullYear() === currentMonth.getFullYear() && dlDate.getMonth() === currentMonth.getMonth();
+                      }).sort((a,b) => new Date(a.date) - new Date(b.date));
+                      
+                      if(thisMonthDeadlines.length === 0) {
+                        return <div className="text-center text-xs text-slate-400 py-4 font-medium">{lang === 'kr' ? '예정된 일정이 없습니다.' : 'No upcoming schedules.'}</div>;
+                      }
+                      
+                      return thisMonthDeadlines.map(d => (
+                        <div key={d.id} className="flex items-center gap-4 p-3 bg-slate-50 rounded-2xl border border-slate-100">
+                          <div className="bg-primary text-white w-12 h-12 rounded-xl flex flex-col items-center justify-center shrink-0 shadow-sm">
+                            <span className="text-[10px] font-bold uppercase opacity-90">{new Date(d.date).toLocaleString('en-US', {month: 'short'})}</span>
+                            <span className="text-lg font-black leading-none">{new Date(d.date).getDate()}</span>
+                          </div>
+                          <div>
+                            <div className="text-xs font-bold text-slate-900">{tData.deadlineNames[d.id] || d.name || d.id}</div>
+                            <div className="text-[10px] font-bold text-primary mt-1">{lang === 'kr' ? 'D-' + calculateDDayVal(d.date) : calculateDDayVal(d.date) + ' days left'}</div>
+                          </div>
+                        </div>
+                      ));
+                    })()}
+                  </div>
+                </div>
+
+                {/* Combined Tasks Checklist Section */}
+                <div className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm mt-6">
+                  <h3 className="font-bold text-sm mb-4 text-slate-800 flex items-center gap-2">
+                    <CheckCircle2 size={16} className="text-primary" /> {tData.docCheck}
+                  </h3>
+                  {Object.keys(taskChecklists).length === 0 ? (
+                    <div className="bg-slate-50 p-6 rounded-[1.5rem] text-center border border-slate-200 border-dashed mt-4">
+                      <Star size={32} className="text-slate-300 mx-auto mb-3" />
+                      <p className="text-xs font-medium text-slate-500 whitespace-pre-line">
+                        {lang === 'kr' ? '아직 추가된 체크리스트가 없습니다.\n가이드를 읽고 우측 상단의 별(⭐️) 버튼을 눌러 추가해보세요!' : 'No checklists added yet.\nRead a guide and tap the Star(⭐️) to add one!'}
+                      </p>
+                    </div>
+                  ) : (
+                    Object.keys(taskChecklists).map(subId => {
+                      const guide = DETAIL_GUIDES[subId];
+                      if(!guide) return null;
+                      const items = taskChecklists[subId];
+                      const title = lang === 'kr' ? guide.titleKr : guide.titleEn;
+                      
+                      return (
+                        <div key={subId} className="mb-6 mt-4 border-b border-slate-100 pb-6 last:border-0 last:mb-0 last:pb-0">
+                          <div className="flex items-center justify-between mb-3">
+                            <h4 className="font-black text-slate-800 flex items-center gap-2 text-xs">
+                              <Star size={14} className="fill-warning text-warning" /> {title}
+                            </h4>
+                            <button 
+                              onClick={() => {
+                                if(confirm(lang === 'kr' ? "이 체크리스트를 삭제하시겠습니까?" : "Delete this checklist?")) {
+                                  setTaskChecklists(prev => {
+                                    const newTasks = { ...prev };
+                                    delete newTasks[subId];
+                                    localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+                                    return newTasks;
+                                  });
+                                  setStarredGuides(prev => {
+                                    const newStarred = prev.filter(id => id !== subId);
+                                    localStorage.setItem('for_in_a_starred', JSON.stringify(newStarred));
+                                    return newStarred;
+                                  });
+                                }
+                              }}
+                              className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
+                              title={lang === 'kr' ? "삭제" : "Delete"}
+                            >
+                              <Trash size={14} />
+                            </button>
+                          </div>
+                          <div className="space-y-2.5">
+                            {items.map(item => (
+                              <div 
+                                key={item.id} 
+                                onClick={() => {
+                                  const newTasks = {...taskChecklists};
+                                  newTasks[subId] = newTasks[subId].map(c => c.id === item.id ? {...c, done: !c.done} : c);
+                                  setTaskChecklists(newTasks);
+                                  localStorage.setItem('for_in_a_tasks', JSON.stringify(newTasks));
+                                }} 
+                                className={`p-3.5 rounded-xl flex items-center gap-3 cursor-pointer transition-all border shadow-sm ${item.done ? 'bg-slate-50 border-transparent opacity-60' : 'bg-white hover:border-primary/30 border-slate-100'}`}
+                              >
+                                <div className="shrink-0">
+                                  {item.done ? <CheckCircle2 size={20} className="text-secondary" /> : <Circle size={20} className="text-slate-300" />}
+                                </div>
+                                <span className={`text-xs font-medium ${item.done ? 'line-through text-slate-400' : 'text-slate-800'}`}>{item.text}</span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                  <button className="w-full py-4 border-2 border-dashed border-slate-300 hover:border-slate-400 hover:bg-slate-50 transition-colors rounded-xl text-slate-500 text-[10px] font-bold flex items-center justify-center gap-2 mt-4">
+                    <Plus size={14} /> {tData.addPersonal}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {screen === 'dict' && (
+              <div className="animate-[slideInRight_0.4s_ease-out] space-y-6 mt-4 pb-10">
+                <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+                  <div className="bg-primary/10 p-2 rounded-xl text-primary">
+                    <Languages size={20} />
+                  </div>
+                  <div>
+                    <h2 className="text-xl font-bold text-slate-900">{tData.adminTerms}</h2>
+                    <p className="text-[10px] text-slate-500 font-medium">{lang === 'kr' ? '어려운 행정 용어를 쉽게 이해하세요' : 'Understand complex admin terms easily'}</p>
+                  </div>
+                </div>
+
+                {/* Category Filter */}
+                <div className="flex gap-2 overflow-x-auto pb-4 -mx-6 px-6 no-scrollbar" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+                  {["전체보기", "⭐ 내가 담은 단어", ...new Set(Object.values(DICT).map(t => t.category).filter(Boolean))].map(cat => (
+                    <button
+                      key={cat}
+                      onClick={() => setDictCategory(cat)}
+                      className={`whitespace-nowrap px-4 py-2 rounded-full text-xs font-bold transition-all border ${dictCategory === cat ? 'bg-primary text-white border-primary shadow-md' : 'bg-white text-slate-500 border-slate-200 hover:border-primary/50'}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="space-y-3">
+                  {Object.entries(DICT)
+                    .filter(([term, data]) => {
+                      if (dictCategory === "전체보기") return true;
+                      if (dictCategory === "⭐ 내가 담은 단어") return savedDictTerms.includes(term);
+                      return data.category === dictCategory;
+                    })
+                    .map(([term, data], idx) => (
+                    <div 
+                      key={term} 
+                      onClick={() => setSelectedTerm({term, ...data})}
+                      className="bg-white p-5 rounded-[1.5rem] flex justify-between items-center group cursor-pointer hover:border-primary/30 transition-colors border border-slate-100 shadow-sm relative overflow-hidden"
+                    >
+                      <div className="absolute top-0 left-0 bottom-0 w-1 bg-gradient-to-b from-primary/40 to-primary/10"></div>
+                      <div className="flex items-center gap-4 pl-3">
+                        <div className="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 font-bold text-xs shrink-0 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <div className="font-bold text-sm mb-1 tracking-tight text-slate-900 flex items-center gap-2">
+                            {data.kr}
+                          </div>
+                          <div className="text-[11px] text-slate-500 italic bg-slate-50 px-2 py-0.5 rounded w-fit mt-1.5">{data.easy_en}</div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <button 
+                          onClick={(e) => toggleSaveTerm(e, term)} 
+                          className={`p-2 rounded-xl transition-all ${savedDictTerms.includes(term) ? 'bg-warning/10 text-warning' : 'bg-slate-50 text-slate-300 hover:text-warning hover:bg-warning/10'}`}
+                        >
+                          <Bookmark size={18} className={savedDictTerms.includes(term) ? "fill-warning" : ""} />
+                        </button>
+                        <div className="bg-slate-50 p-2.5 rounded-xl text-slate-400 group-hover:text-primary transition-all">
+                          <ChevronRight size={16} />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                  
+                  {dictCategory === "⭐ 내가 담은 단어" && savedDictTerms.length === 0 && (
+                    <div className="py-10 text-center text-slate-400">
+                      <Bookmark size={32} className="mx-auto mb-3 opacity-20" />
+                      <p className="text-sm font-medium">아직 담은 단어가 없습니다.</p>
+                      <p className="text-xs mt-1">사전에서 북마크 아이콘을 눌러 단어를 저장해보세요!</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {screen === 'esp' && (
+              <div className="animate-[slideInRight_0.4s_ease-out] space-y-6 pb-10 mt-4">
+                <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+                  <div className="bg-slate-50 p-2 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => setScreen('guide')}>
+                    <ChevronLeft size={20} className="text-primary" />
+                  </div>
+                  <h2 className="text-xl font-bold text-slate-900">{tData.espTitle}</h2>
+                </div>
+                
+                <div className="bg-secondary/10 p-5 rounded-2xl border border-secondary/30 flex gap-3 shadow-sm">
+                  <Info size={20} className="text-emerald-600 shrink-0 mt-0.5" />
+                  <p className="text-xs text-emerald-700 leading-relaxed font-medium">{tData.espDesc}</p>
+                </div>
+
+                <div className="space-y-6 relative mt-8">
+                  <div className="absolute left-[26px] top-4 bottom-4 w-[2px] bg-slate-200 -z-0"></div>
+                  
+                  {dialogue.map((line, idx) => (
+                    <div key={idx} className="relative pl-14">
+                      <div className={`absolute left-[21px] top-4 w-3 h-3 rounded-full shadow-[0_0_0_4px_#FAFAFA] ${line.role === 'student' ? 'bg-primary' : 'bg-slate-300'}`}></div>
+                      <div className={`p-5 rounded-3xl rounded-tl-none shadow-sm ${line.role === 'student' ? 'bg-primary/5 border border-primary/20' : 'bg-white border border-slate-100'}`}>
+                        <span className={`text-[10px] font-bold uppercase block mb-2 tracking-widest flex items-center gap-1.5 ${line.role === 'student' ? 'text-primary' : 'text-slate-500'}`}>
+                          <User size={12}/> {line.role === 'student' ? tData.student : tData.officer}
+                        </span>
+                        <p className="text-sm font-medium mb-4 text-slate-900">{lang === 'en' ? line.textEn : line.textKr}</p>
+                        <div className="flex flex-col gap-3">
+                          <button onClick={() => speak(line.speak, line.speakLang)} className={`flex items-center gap-2 text-[10px] font-bold px-3 py-1.5 rounded-lg w-fit transition-colors ${line.role === 'student' ? 'text-white bg-primary hover:bg-blue-600' : 'text-primary bg-slate-50 hover:bg-slate-100 border border-slate-200'}`}>
+                            <PlayCircle size={14} /> {tData.listen}
+                          </button>
+                          {line.role === 'student' && lang === 'en' && <span className="text-[11px] text-slate-500 italic bg-white p-2 rounded-lg border border-slate-100">{line.textKr}</span>}
+                          {line.role === 'student' && lang === 'kr' && <span className="text-[11px] text-slate-500 italic bg-white p-2 rounded-lg border border-slate-100">{line.textEn}</span>}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <button onClick={() => setScreen('home')} className="w-full bg-primary hover:bg-blue-600 text-white py-5 rounded-2xl font-black shadow-lg shadow-primary/20 mt-8 transition-colors text-sm">{tData.finishPract}</button>
+              </div>
+            )}
+
+          {screen === 'links' && (
+            <div className="animate-[fadeIn_0.3s_ease-out] space-y-6 mt-4 pb-10">
+              <div className="flex items-center gap-3 mb-6 bg-white p-4 rounded-2xl sticky top-0 z-10 border border-slate-100 shadow-sm">
+                <div className="bg-slate-50 p-2 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors" onClick={() => setScreen('home')}>
+                  <ChevronLeft size={20} className="text-primary" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-slate-900">{tData.linksTitle}</h2>
+                  <p className="text-[10px] text-slate-500 font-medium">{tData.linksSub}</p>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {OFFICIAL_LINKS.map(category => (
+                  <div key={category.id} className="bg-white p-5 rounded-[2rem] border border-slate-100 shadow-sm relative overflow-hidden group">
+                    <div className="absolute top-0 right-0 w-24 h-24 bg-primary/5 rounded-full blur-2xl -mr-4 -mt-4 transition-transform group-hover:scale-150"></div>
+                    <div className="relative z-10">
+                      <div className="flex items-center gap-2 mb-4">
+                        <div className="p-2 bg-primary/10 rounded-xl text-primary">{category.icon}</div>
+                        <h3 className="font-bold text-slate-900">{lang === 'kr' ? category.categoryKr : category.categoryEn}</h3>
+                      </div>
+                      
+                      <div className="space-y-3">
+                        {category.links.map((link, idx) => {
+                          const handleLinkClick = () => {
+                            if (link.dynamicSearch) {
+                              const query = user?.school ? `${user.school} 국제교류처` : "대학교 국제교류처";
+                              window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                            } else if (link.dynamicSearchCenter) {
+                              const query = "외국인 글로벌센터";
+                              window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                            } else if (link.url) {
+                              window.open(link.url, '_blank');
+                            } else if (link.fallbackUrl) {
+                              window.open(link.fallbackUrl, '_blank');
+                            }
+                          };
+
+                          let linkName = link.name;
+                          if (link.dynamicSearch && user?.school) {
+                            linkName = `${user.school} 국제교류처 찾기`;
+                          } else if (link.dynamicSearch && !user?.school) {
+                            linkName = `내 대학교 국제교류처 찾기`;
+                          }
+
+                          return (
+                            <div key={idx} className="bg-slate-50 p-4 rounded-2xl border border-slate-100 flex items-center justify-between hover:border-primary/30 hover:shadow-md transition-all cursor-pointer group/link" onClick={handleLinkClick}>
+                              <div>
+                                <h4 className="font-bold text-sm text-slate-800 mb-1 group-hover/link:text-primary transition-colors">{linkName}</h4>
+                                <p className="text-[11px] text-slate-500 font-medium">{lang === 'kr' ? link.descKr : link.descEn}</p>
+                              </div>
+                              <div className="p-2 bg-white rounded-xl shadow-sm group-hover/link:bg-primary group-hover/link:text-white text-slate-400 transition-colors">
+                                <ChevronRight size={16} />
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          </main>
+
+          {/* AI Chat Input Field (Fixed at bottom above Nav) */}
+          {screen === 'ai' && aiTab === 'chat' && (
+            <div className="fixed bottom-[85px] left-1/2 -translate-x-1/2 w-full max-w-md px-6 z-30">
+              <div className="flex items-center bg-white border border-slate-200 rounded-full p-1.5 shadow-lg shadow-slate-200/50">
+                <input 
+                  type="text" 
+                  value={aiInput}
+                  onChange={e => setAiInput(e.target.value)}
+                  onKeyPress={e => e.key === 'Enter' && handleSendAiMessage()}
+                  placeholder={tData.aiPlaceholder}
+                  className="flex-1 bg-transparent border-none outline-none px-4 text-sm text-slate-800 placeholder-slate-400"
+                />
+                <button 
+                  onClick={handleSendAiMessage}
+                  disabled={!aiInput.trim()}
+                  className="w-10 h-10 bg-primary disabled:bg-slate-300 text-white rounded-full flex items-center justify-center hover:bg-blue-600 transition-colors shadow-sm shrink-0"
+                >
+                  <Send size={16} className="-ml-0.5 mt-0.5" />
+                </button>
+              </div>
+            </div>
+          )}
+
+          {selectedTerm && (
+            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-6 animate-[fadeIn_0.3s_ease-out]">
+              <div className="bg-white w-full max-w-sm rounded-[3rem] p-8 relative shadow-2xl animate-[slideUp_0.4s_ease-out]">
+                <button onClick={() => setSelectedTerm(null)} className="absolute top-6 right-6 bg-slate-50 p-2.5 rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors z-10"><X size={18} /></button>
+                
+                <div className="mb-8 text-center pt-4">
+                  <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center text-primary mx-auto mb-5 shadow-sm">
+                    <Languages size={32} />
+                  </div>
+                  <span className="text-[10px] font-bold text-primary uppercase tracking-widest block mb-2">{tData.dictTitle}</span>
+                  <h3 className="text-3xl font-black mt-1 tracking-tight text-slate-900">{lang === 'kr' ? selectedTerm.kr : selectedTerm.term}</h3>
+                  <p className="text-slate-500 font-medium text-sm mt-2">{lang === 'kr' ? selectedTerm.easy_kr : selectedTerm.easy_en}</p>
+                </div>
+                
+                <div className="space-y-6">
+                  <div className="bg-slate-50 p-5 rounded-2xl border border-slate-100">
+                    <h4 className="text-[10px] font-bold text-slate-500 uppercase mb-3 flex items-center gap-1.5 tracking-widest"><Info size={12}/> {tData.simpleMean}</h4>
+                    <p className="text-xl font-bold text-slate-900 tracking-tight">"{lang === 'kr' ? selectedTerm.easy_en : selectedTerm.easy_kr}"</p>
+                  </div>
+                  
+                  <div className="bg-secondary/10 p-5 rounded-2xl border border-secondary/20">
+                    <h4 className="text-[10px] font-bold text-emerald-600 uppercase mb-3 tracking-widest flex items-center gap-1.5"><MessageSquare size={12}/> {tData.keyExp}</h4>
+                    <p className="text-base font-black text-emerald-700 mb-4 leading-relaxed">"{selectedTerm.key_expression}"</p>
+                    <button onClick={() => speak(selectedTerm.key_expression, 'ko-KR')} className="flex items-center gap-2 text-xs font-bold text-white bg-secondary hover:bg-emerald-500 transition-colors px-4 py-2.5 rounded-xl w-full justify-center shadow-md shadow-secondary/20">
+                      <PlayCircle size={16} /> {tData.listenPron}
+                    </button>
+                  </div>
+                  
+                  <div className="px-4">
+                    <h4 className="text-[10px] font-bold text-slate-400 uppercase mb-1 text-center">{tData.contextLabel}</h4>
+                    <p className="text-xs text-slate-500 leading-relaxed text-center font-medium">{selectedTerm.context}</p>
+                  </div>
+                </div>
+                <button onClick={() => setSelectedTerm(null)} className="w-full bg-primary py-5 rounded-2xl font-bold mt-8 hover:bg-blue-600 text-white transition-colors text-sm shadow-md shadow-primary/20">{tData.gotIt}</button>
+              </div>
+            </div>
+          )}
+
+
+
+          <nav className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white/95 backdrop-blur-xl border-t border-slate-200 flex justify-around p-3 pb-safe z-40 shadow-[0_-5px_15px_rgba(0,0,0,0.03)]">
+            {[
+              { id: 'home', icon: <Home size={24} />, label: tData.navHome },
+              { id: 'calendar', icon: <CalendarPlus size={24} />, label: tData.navCalendar },
+              { id: 'dict', icon: <Languages size={24} />, label: tData.navDict },
+              { id: 'ai', icon: <Sparkles size={24} />, label: tData.navAi },
+              { id: 'profile', icon: <User size={24} />, label: tData.navMy }
+            ].map(item => (
+              <button 
+                key={item.id} 
+                onClick={() => {
+                  setScreen(item.id);
+                  setActiveCategory(null);
+                }} 
+                className={`flex flex-col items-center gap-1.5 flex-1 py-2 rounded-xl transition-all ${screen === item.id || (item.id === 'guide' && screen === 'esp') ? 'text-primary scale-110' : 'text-slate-400 hover:text-slate-600'}`}
+              >
+                {React.cloneElement(item.icon, { className: screen === item.id || (item.id === 'guide' && screen === 'esp') ? 'fill-primary/20' : '' })}
+                <span className="text-[9px] font-black uppercase tracking-wider">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+  <style>
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    .pb-safe { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+  </style>
+</body>
+</html>
